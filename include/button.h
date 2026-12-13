@@ -31,14 +31,12 @@ struct FreqStruct
 
 enum BandIndex
 {
-  _40M = 0,
-  _30M = 1,
-  _20M = 2,
-  _17M = 3,
-  _15M = 4,
-  _12M = 5,
-  _10M = 6,
-  NumBands = 7
+  _20M = 0,
+  _17M = 1,
+  _15M = 2,
+  _12M = 3,
+  _10M = 4,
+  NumBands = 5
 };
 
 #define numButtons 21
