@@ -16,6 +16,11 @@ void set_SI4732_Volume(uint8_t volume){
     rx.setVolume(volume);
 }
 
+void set_SI4732_Frequency(uint16_t Frequency){
+    rx.setSSB(14000, 29000, Frequency, 1, USB_MODE);
+}
+
+
 void initSi4732SSB(uint16_t initialFreqKHz) {
   // 1. Auto-detect Si4732 I2C address (0x11 or 0x63 depending on SENB pin)
   int16_t si4732Addr = rx.getDeviceI2CAddress(SI4732_RESET_PIN);
@@ -47,7 +52,7 @@ void initSi4732SSB(uint16_t initialFreqKHz) {
 
   // 6. Tune to desired frequency in USB mode (e.g., 14074 kHz for 20m FT8)
   // Parameters: minFreq, maxFreq, initialFreq, stepKHz, sideband
-  rx.setSSB(14000, 14350, initialFreqKHz, 1, USB_MODE);
+  rx.setSSB(14000, 29000, initialFreqKHz, 1, USB_MODE);
   rx.setSSBBfo(-80); // Set BFO offset in Hz (adjust if external clock has slight ppm error)
   rx.setVolume(63); // Max analog output level (0–63) to feed your codec
 }

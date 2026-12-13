@@ -7,6 +7,9 @@
 #include "Display.h"
 #include "Process_DSP.h"
 #include "traffic_manager.h"
+#include "SSB_Receiver.h"
+#include "options.h" 
+
 
 #define ft8_shift 6.25
 
@@ -155,6 +158,7 @@ void handleFreqToggle(bool state) {
 
 void handleClrPulse(bool state) {
     clr_pressed = true;
+    
 }
 void handleSyncPulse(bool state) {
     FT8_Sync();
@@ -165,19 +169,23 @@ void handleBndLowerPulse(bool state) {
      if (BandIndex > Band_Minimum)
     {
       BandIndex--;
-      show_wide(320, 120, sBand_Data[BandIndex].Frequency); // 790 - 700 = 90
-    };
+      start_freq = sBand_Data[BandIndex].Frequency;
+      show_wide(320, 120, start_freq); // 790 - 700 = 90
+    }
     
 }
-
+ 
 void handleBndRaisePulse(bool state) {
     if (BandIndex < _10M)
     {
       BandIndex++;
-      show_wide(320, 120, sBand_Data[BandIndex].Frequency); // 790 - 700 = 90
+      start_freq = sBand_Data[BandIndex].Frequency;
+      show_wide(320, 120, start_freq); // 790 - 700 = 90
     }
-    
+
 }
+    
+
 
 void handleFreqLowerPulse(bool state) {
      if (cursor_line > 0)  {

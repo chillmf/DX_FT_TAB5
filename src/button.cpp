@@ -75,12 +75,6 @@ uint32_t last_touch;
 
 FreqStruct sBand_Data[NumBands] = {
 
-    {7074,
-     "7074"},
-
-    {10136,
-     "10136"},
-
     {14074,
      "14074"},
 

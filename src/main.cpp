@@ -149,7 +149,6 @@ void setup() {
     //setup_RTC();
     Options_Initialize();
     start_Si5351();
-    start_freq =14074;
     set_startup_freq();
     init_display();
     init_DSP();
@@ -164,7 +163,7 @@ void setup() {
     FT8_Sync();
 
     runWithWireOnInI2C([]() {
-    initSi4732SSB(14074);
+    initSi4732SSB(start_freq);
     ft8_receive_sequence();
   });
 

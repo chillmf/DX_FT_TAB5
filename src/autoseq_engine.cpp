@@ -521,7 +521,7 @@ static bool generate_response(const Decode *msg, bool override)
 static void write_worked_qso()
 {
     static const char band_strs[NumBands][4] = {
-        "40", "30", "20", "17", "15", "12", "10"};
+         "20", "17", "15", "12", "10"};
     char *buf = add_worked_qso();
     int printed = snprintf(buf, MAX_LINE_LEN, "%.3s %.12s",
                            band_strs[BandIndex],
