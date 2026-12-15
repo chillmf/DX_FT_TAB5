@@ -109,20 +109,21 @@ void extract_power(int offset)
 								float db = (db1 + db2) / 2;
 
 								int scaled = (int)(db);
-								new_db = scaled;
-								if(new_db > old_db) old_db = new_db;
+								//new_db = scaled;
+								//if(new_db > old_db) old_db = new_db;
 
 								export_fft_power[offset++] = (uint8_t)(scaled < 0) ? 0 : ((scaled > 128) ? 128 : scaled);
 
 							}
 							
+							/*
 							display_loop++;
-							
 							if (display_loop >5) {
 								show_variable(0,950,old_db);
 								new_db = 0;
 								old_db = 0;
 							}
+								*/						
 								
 						}
 	}
