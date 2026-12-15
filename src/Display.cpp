@@ -13,7 +13,6 @@
 #include "button.h"
 #include "main.h"
 #include "gen_ft8.h"
-#include "ini.h"
 #include "autoseq_engine.h"
 #include <SPI.h>
 #include <SD.h>
@@ -27,10 +26,7 @@
 
 #define SCREEN_WIDTH  M5.Display.width()
 #define SCREEN_HEIGHT M5.Display.height()
-
- //char WIFI_PASSWORD[]  = "politetrain921";
- //char WIFI_SSID[] =      "NETGEAR6567890"; 
-
+ 
  char WIFI_PASSWORD[20];
  char WIFI_SSID[20]; 
 
@@ -44,9 +40,6 @@
  #include <WiFi.h>
 #endif
 
-
-#define DB_MIN          0.0f
-#define DB_MAX          120.0f
 
 // Different versions of the framework have different SNTP header file names and availability.
  #if __has_include (<esp_sntp.h>)
@@ -345,7 +338,6 @@ bool open_stationData_file(void)
 		M5.Display.print("Failed to open INI file.");
         return false;
     }
-   // M5.Display.print("INI file opened successfully.");
 
     // Check if the INI file structure is valid
     if (!ini.validate(buffer, bufferLen)) {
@@ -367,9 +359,16 @@ bool open_stationData_file(void)
     } 
 
 if (ini.getValue("Wifi", "WIFI_PASSWORD", buffer, bufferLen)) {
+		if (strstr(buffer, "ON") != NULL) setup_password(buffer);
+    } 
+
+if (ini.getValue("Wifi", "WIFI_PASSWORD", buffer, bufferLen)) {
 		setup_password(buffer);
     } 
 
+if (ini.getValue("Wifi", "WIFI_RTC_SET", buffer, bufferLen)) {
+		if (strstr(buffer, "ON") != NULL) setup_RTC();
+    } 
  
 	ini.close();
 
@@ -449,7 +448,7 @@ void Display_WF(void) {
 	for (int x = 0; x < FFT_W; x++)
 	{
 		WF_Bfr[byte_count_to_last_line + x] = (ft8_marker) ? marker_line_colour_index : FFT_Buffer[x + ft8_min_bin];
-    //WF_Bfr[byte_count_to_last_line + x] = (ft8_marker) ? WHITE : FFT_Buffer[x + ft8_min_bin];
+
 	}
 
 	// Draw the waterfall from the bottom to the top
@@ -519,7 +518,7 @@ void Display_WF(void) {
 
   for (int i = 20; i && WiFi.status() != WL_CONNECTED; --i)
   {
-    //M5.Display.println(".");
+  
     M5.delay(500);
   }
   if (WiFi.status() == WL_CONNECTED) {
@@ -528,7 +527,6 @@ void Display_WF(void) {
 #if SNTP_ENABLED
     while (sntp_get_sync_status() != SNTP_SYNC_STATUS_COMPLETED)
     {
-      //M5.Display.println(".");
       M5.delay(1000);
     }
 #else
@@ -558,29 +556,3 @@ WiFi.disconnectAsync(true, true);
 }
 
 
-// Map dB value to RGB565 heatmap color (Black -> Blue -> Cyan -> Yellow -> Red -> White)
-uint16_t dbToColor565(uint8_t display_db) {
-
-
-    float db = (float) display_db;
-
-    float norm = (db - DB_MIN) / (DB_MAX - DB_MIN);
-    norm = constrain(norm, 0.0f, 1.0f);
-
-    uint8_t r = 0, g = 0, b = 0;
-    if (norm < 0.25f) {
-        b = (uint8_t)(norm / 0.25f * 255.0f);
-    } else if (norm < 0.50f) {
-        g = (uint8_t)((norm - 0.25f) / 0.25f * 255.0f);
-        b = 255;
-    } else if (norm < 0.75f) {
-        r = (uint8_t)((norm - 0.50f) / 0.25f * 255.0f);
-        g = 255;
-        b = (uint8_t)(255.0f - (norm - 0.50f) / 0.25f * 255.0f);
-    } else {
-        r = 255;
-        g = (uint8_t)(255.0f - (norm - 0.75f) / 0.25f * 255.0f);
-        b = (uint8_t)((norm - 0.75f) / 0.25f * 255.0f);
-    }
-    return M5.Display.color565(r, g, b);
-}

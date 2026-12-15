@@ -8,7 +8,6 @@
 #include "Process_DSP.h"
 #include "Display.h"
 #include "decode_ft8.h"
-#include "options.h"
 #include "traffic_manager.h"
 #include "gen_ft8.h"
 #include "ADIF.h"
@@ -17,6 +16,7 @@
 #include "constants.h"
 #include "ES7210.h"
 #include "SSB_Receiver.h"
+#include "user_io.h"
 
 // Used for skipping the TX slot
 int was_txing = 0;
@@ -81,7 +81,6 @@ void runWithWireOnInI2C(Func si4732Action) {
 void update_synchronization()
 {
   uint32_t current_time = millis();
-  ;
   ft8_time = current_time - start_time;
 
   // Update slot and reset RX
@@ -129,7 +128,6 @@ void update_synchronization()
 
     tx_display_update();
 
-    //display_worked_qsos();
   }
 }
 
@@ -144,12 +142,10 @@ void setup() {
     M5.Power.setExtOutput(true, m5::ext_port_mask_t::ext_PA);
     
     init_RxSW();
-    init_eeprom();
     open_stationData_file();
-    //setup_RTC();
-    Options_Initialize();
+    Init_Band_Index();
     start_Si5351();
-    set_startup_freq();
+    set_display_startup_freq();
     init_display();
     init_DSP();
     es7210_setup();
@@ -217,7 +213,7 @@ void loop() {
         char received_message[22];
         sprintf(received_message, "%s %s %s", new_decoded[i].call_to, new_decoded[i].call_from, new_decoded[i].locator);
         strcpy(current_message, received_message);
-        //update_message_log_display(0);
+
       }
     }
 

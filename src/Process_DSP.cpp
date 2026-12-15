@@ -39,14 +39,12 @@ void process_FT8_FFT(void)
 		extract_power(offset);
 
 		for (int k = 0; k < ft8_buffer_size; k++){
-		FFT_Buffer[k] = export_fft_power[k + offset] / 4;
+		FFT_Buffer[k] = export_fft_power[k + offset] / 8;
 		}
 
 		Display_WF();
 		
 		++FT_8_counter;
-
-		//show_variable(200, 100, FT_8_counter);
 
 		if (FT_8_counter == ft8_msg_samples) {
 			decode_flag = 1;
@@ -60,7 +58,7 @@ u_int32_t display_loop;
 int  new_db, old_db;
 
 const float NOISE_FLOOR_DB = -55.0f; 
-const float DB_SCALE       = 2.0f;
+const float DB_SCALE       = 4.0f;
 
 // Compute FFT magnitudes (log power) for each time slot in the signal
 void extract_power(int offset)
@@ -111,20 +109,20 @@ void extract_power(int offset)
 								float db = (db1 + db2) / 2;
 
 								int scaled = (int)(db);
-								//new_db = scaled;
-								//if(new_db > old_db) old_db = new_db;
+								new_db = scaled;
+								if(new_db > old_db) old_db = new_db;
 
-								export_fft_power[offset++] = (uint8_t)(scaled < 0) ? 0 : ((scaled > 64) ? 64 : scaled);
+								export_fft_power[offset++] = (uint8_t)(scaled < 0) ? 0 : ((scaled > 128) ? 128 : scaled);
 
 							}
 							
-							//display_loop++;
+							display_loop++;
 							
-							//if (display_loop >5) {
-							//	show_variable(0,950,old_db);
-							//	new_db = 0;
-							//	old_db = 0;
-							//}
+							if (display_loop >5) {
+								show_variable(0,950,old_db);
+								new_db = 0;
+								old_db = 0;
+							}
 								
 						}
 	}

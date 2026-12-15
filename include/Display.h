@@ -29,13 +29,7 @@ void Be_Patient(void);
 
 static int setup_password(const char *PASSWORD_part);
 static int setup_WIFI_SSID(const char *SSID_part);
- void setup_RTC(void);
-
- uint16_t dbToColor565(uint8_t display_db);
-
-
-
-
+void setup_RTC(void);
 
 
 #endif /* DISPLAY_*/

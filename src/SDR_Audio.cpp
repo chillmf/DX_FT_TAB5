@@ -32,8 +32,6 @@ uint16_t ft8_index = 0;
 uint8_t decimation_counter = 0;
 extern uint32_t dsp_current_time, dsp_old_time, dsp_start_time,dsp_flag_time;
 
-uint32_t audio_data, old_audio_data;
-
 int attenuation;
 
 void process_audio_stream(void){
@@ -50,9 +48,6 @@ void process_audio_stream(void){
                 decimation_counter = 0; // Reset counter
         
                 FT8_Data[ft8_index] = mic_buffer[i] / attenuation;
-               // audio_data = abs( mic_buffer[i]);
-               // if(audio_data> old_audio_data) old_audio_data = audio_data;
-
                 ft8_index++;
 
                 // When array hits 1024 entries, process FFT and wrap index back to 0
@@ -64,11 +59,8 @@ void process_audio_stream(void){
                     //dsp_flag_time = dsp_current_time - dsp_old_time;
                    // loop_counter++;
                     //if(loop_counter>5) show_variable(500, 950,(int)dsp_flag_time);
-                   // if(loop_counter>5) show_wide(500, 950,(int)old_audio_data);
                     ft8_index = 0; // Reset back to start of buffer
-                   // dsp_old_time = millis();
-                  //  audio_data = 0;
-                   // old_audio_data = 0;
+                   // dsp_old_time = millis()
 
                 }
             

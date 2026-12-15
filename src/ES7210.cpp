@@ -147,49 +147,13 @@ static const char* mic_label(void) {
     const size_t frames = got / (MIC_SLOTS * sizeof(int16_t));
     if (frames == 0) return false;
 
-    /*
-    int32_t sum[MIC_SLOTS] = { 0, 0, 0, 0 };
-    for (size_t i = 0; i < frames; ++i) {
-        for (int c = 0; c < MIC_SLOTS; ++c) {
-            int32_t v = slot_buf[i * MIC_SLOTS + c];
-            sum[c] += v < 0 ? -v : v;
-        }
-    }
-    for (int c = 0; c < MIC_SLOTS; ++c) slot_level[c] = (int)(sum[c] / (int32_t)frames);
-    */
+
     for (size_t i = 0; i < frames; ++i) {
             out[i] = slot_buf[i * MIC_SLOTS + SLOT_HEADSET];
             mic_buffer[i] = out[i];
     }
 
-    /*
-    if (mic_source == MIC_AUTO) {
-        // Only change source when one input clearly dominates: a plugged-in
-        // headset mic is much louder than the internal mics, while an empty
-        // socket leaves MIC4 as a floating input.
-        const int internal = slot_level[SLOT_INT_MIC1] > slot_level[SLOT_INT_MIC2]
-                             ? slot_level[SLOT_INT_MIC1] : slot_level[SLOT_INT_MIC2];
-        const int headset  = slot_level[SLOT_HEADSET];
-        if      (headset > 200 && headset > internal + 150) { if (auto_score <  30) ++auto_score; }
-        else if (internal > 200 && internal > headset + 150) { if (auto_score > -30) --auto_score; }
-        else if (auto_score > 0) --auto_score;
-        else if (auto_score < 0) ++auto_score;
-        active_src = (auto_score > 0) ? 1 : 0;
-    }
 
-    if (active_src == 1) {
-        for (size_t i = 0; i < frames; ++i) {
-            out[i] = slot_buf[i * MIC_SLOTS + SLOT_HEADSET];
-            mic_buffer[i] = out[i] >> 4;
-        }
-    } else {
-        for (size_t i = 0; i < frames; ++i) {
-            out[i] = (int16_t)(((int32_t)slot_buf[i * MIC_SLOTS + SLOT_INT_MIC1] +
-                                (int32_t)slot_buf[i * MIC_SLOTS + SLOT_INT_MIC2]) >> 1);
-        }
-    }
-    for (size_t i = frames; i < len; ++i) out[i] = out[frames - 1];
-    */
 
     return true;
 }
@@ -200,47 +164,5 @@ bool get_ES7210_data(void) {
         auto data = &rec_data[rec_record_idx * record_length];
         if (mic_read(data, record_length))  return true;
         else return false;
-
-
-        /*
-        static constexpr int shift = 6;
-        auto data = &rec_data[rec_record_idx * record_length];
-        if (mic_read(data, record_length)) {
-            data = &rec_data[draw_record_idx * record_length];
-
-            for (int32_t x = 0; x < record_length ; ++x) {
-
-              //  M5.Display.writeFastVLine(x, prev_y[x], prev_h[x],
-                                            //  TFT_BLACK);
-                int32_t y1 = (data[x] >> shift);
-                int32_t y2 = (data[x + 1] >> shift);
-                if (y1 > y2) {
-                    int32_t tmp = y1;
-                    y1          = y2;
-                    y2          = tmp;
-                }
-                int32_t y = ((1280) >> 1) + y1;
-                int32_t h = ((1280) >> 1) + y2 + 1 - y;
-
-                prev_y[x] = y;
-                prev_h[x] = h;
-                mic_buffer[x] = data[x] >> 4;
-               // M5.Display.writeFastVLine(x, prev_y[x], prev_h[x], WHITE);
-            }
-
-           
-            if (++draw_record_idx >= record_number) {
-                draw_record_idx = 0;
-            }
-            if (++rec_record_idx >= record_number) {
-                rec_record_idx = 0;
-            }
-
-            return true;
-        }
-
-        else return false;
-        */
-    
 
 } 

@@ -8,17 +8,13 @@
 #include "button.h"
 #include "main.h"
 #include "SDR_Audio.h"
-#include "SSB_Receiver.h"
+
 
 #define FT8_TONE_SPACING 625
 
 static uint64_t F_Long, F_FT8, F_Receive;
 
 extern Si5351 si5351;
-
-extern void set_SI4732_Volume(uint8_t volume);
-uint8_t Receiver_Volume_On_Xmit = 0;
-uint8_t Receiver_Volume_On_Rcv = 50;
 
 static void set_Xmit_Freq(void)
 {
@@ -29,9 +25,7 @@ static void set_Xmit_Freq(void)
 void tune_On_sequence(void)
 {
   set_Xmit_Freq();
-  //set_Attenuator_Gain(0.05);
   attenuation = 5;
-  //set_SI4732_Volume(Receiver_Volume_On_Xmit); 
   delay(10);
   transmit_sequence();
   delay(10);
@@ -44,9 +38,7 @@ void tune_Off_sequence(void)
   delay(10);
   receive_sequence();
   delay(10);
-  //set_Attenuator_Gain(1.0);
   attenuation = 1;
-  //set_SI4732_Volume(Receiver_Volume_On_Rcv); 
 }
 
 void set_FT8_Tone(uint8_t ft8_tone)
@@ -62,7 +54,6 @@ void ft8_receive_sequence(void)
   receive_sequence();
   delay(10);
   attenuation = 1;
-  //set_SI4732_Volume(Receiver_Volume_On_Rcv); 
 }
 
 void ft8_transmit_sequence(void)
@@ -70,7 +61,6 @@ void ft8_transmit_sequence(void)
   set_Xmit_Freq();
    si5351.set_freq(F_Long, SI5351_CLK0);
   attenuation = 5;
-  //set_SI4732_Volume(Receiver_Volume_On_Xmit); 
   delay(10);
   transmit_sequence();
   delay(10);

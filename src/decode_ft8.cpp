@@ -424,8 +424,6 @@ bool display_worked_qsos(void)
     return false;
   }
 
-  // Clear the entire log region first
-  //clear_qso_region();
 
   // Display the log in reverse order (most recent first)
   for (int ri = 0; ri < MAX_QSO_ROWS && (pi * MAX_QSO_ROWS + ri) < total_entries; ++ri)
@@ -464,7 +462,6 @@ int check_log_list(int message_index)
 
   int test = 0;
 
-  //for (int i = 0; i < auto_logged; i++)
   for (int i = 0; i < auto_logged_limit; i++)
   {
     if (strcmp(auto_logged_list[i].call, new_decoded[message_index].call_from) == 0)

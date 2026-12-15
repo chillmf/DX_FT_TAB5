@@ -16,7 +16,6 @@
 #include "traffic_manager.h"
 #include "decode_ft8.h"
 #include "Process_DSP.h"
-#include "options.h"
 #include "ADIF.h"
 #include "main.h"
 #include "PskInterface.h"
@@ -107,21 +106,13 @@ void receive_sequence(void)
   delay(10);
 }
 
-void set_RF_Gain(int rfgain)
-{
 
 
-}
 
-void set_Attenuator_Gain(float att_gain)
-{
-
-}
 
 void terminate_transmit_armed(void)
 {
   ft8_receive_sequence();
-
 }
 
 int testButton(uint8_t index)
@@ -165,7 +156,7 @@ void check_WF_Touch(int draw_x , int draw_y )
   }
 }
 
-void set_startup_freq(void)
+void set_display_startup_freq(void)
 {
   display_cursor_line = 224;
   cursor_line = display_cursor_line / 2;
@@ -177,7 +168,6 @@ void set_startup_freq(void)
 void display_Free_Text(void)
 {
 
-  
   M5.Display.setTextSize(3);
   M5.Display.setTextColor(TFT_WHITE, TFT_BLACK);
 
@@ -216,24 +206,6 @@ void erase_Cal_Display(void)
     sButtonData[i].Active = 0;
 }
 
-void EEPROMWriteInt(int address, int value)
-{
-  uint16_t internal_value = 32768 + value;
-
-  byte byte1 = internal_value >> 8;
-  byte byte2 = internal_value & 0xFF;
-  EEPROM.write(address, byte1);
-  EEPROM.write(address + 1, byte2);
-}
-
-int EEPROMReadInt(int address)
-{
-  uint16_t byte1 = EEPROM.read(address);
-  uint16_t byte2 = EEPROM.read(address + 1);
-  uint16_t internal_value = (byte1 << 8 | byte2);
-
-  return (int)internal_value - 32768;
-}
 
 void Set_Cursor_Frequency(void)
 {

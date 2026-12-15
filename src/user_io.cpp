@@ -8,10 +8,13 @@
 #include "Process_DSP.h"
 #include "traffic_manager.h"
 #include "SSB_Receiver.h"
-#include "options.h" 
+#include "user_io.h"
+#include <EEPROM.h>
 
 
+#define EEPROM_SIZE 8
 #define ft8_shift 6.25
+
 
 enum SwitchType {
     ONE_SHOT,   
@@ -27,6 +30,18 @@ struct UIControl {
     const char* inactiveLabel; 
     void (*callback)(bool); 
 };
+
+const int ADDR_SENTINEL = 0;
+const int Band_Index_ADDR = 4;
+
+
+// Constants for sentinel and defaults
+const int32_t EXPECTED_SENTINEL = 1945;
+const int32_t Band_Index_DEFAULT_VAL = 0;
+
+// Active program variables
+int32_t sentinelValue = 0;
+int32_t Band_Index_Saved = 0;
 
 // Forward declaration of custom user functions
 void handleModeToggle(bool state);
@@ -69,10 +84,6 @@ UIControl controls[] = {
         QSO_Fix = 0;
     }
 
-
-
-
-
 void show_state(void) {
 
     M5.Display.setTextColor(WHITE);
@@ -98,9 +109,6 @@ void show_state(void) {
     show_variable(200,900,xmit_flag);
     
 }
-
-
-
 
 // ==========================================
 // USER CALLBACK HARDWARE INTERFACES
@@ -170,7 +178,9 @@ void handleBndLowerPulse(bool state) {
     {
       BandIndex--;
       start_freq = sBand_Data[BandIndex].Frequency;
-      show_wide(320, 120, start_freq); // 790 - 700 = 90
+      show_wide(320, 120, start_freq); 
+      tuneSi4732_M5I2C(start_freq, 2);
+      Save_Band_Index(BandIndex);
     }
     
 }
@@ -180,26 +190,24 @@ void handleBndRaisePulse(bool state) {
     {
       BandIndex++;
       start_freq = sBand_Data[BandIndex].Frequency;
-      show_wide(320, 120, start_freq); // 790 - 700 = 90
+      show_wide(320, 120, start_freq); 
+      tuneSi4732_M5I2C(start_freq, 2);
+      Save_Band_Index(BandIndex);
     }
 
 }
     
-
-
 void handleFreqLowerPulse(bool state) {
      if (cursor_line > 0)  {
       cursor_line--;
       cursor_freq = (uint16_t)((float)(cursor_line + ft8_min_bin) * ft8_shift);
       display_cursor_line = 2 * cursor_line;
       show_variable(cursor_freq_X ,cursor_freq_line , cursor_freq);
-     
     }
     
 }
 
 void handleFreqRaisePulse(bool state) {
-
     if (cursor_line <= (ft8_buffer_size - ft8_min_bin - 2))
     {
       cursor_line++;
@@ -302,7 +310,6 @@ void process_user_io(void) {
 
 }
 
-
         void show_battery_state(void){
 
         int32_t volt_mv = M5.Power.getBatteryVoltage();
@@ -317,5 +324,41 @@ void process_user_io(void) {
         M5.Display.printf("I: %d mA", curr_ma);
         }
 
+        void Init_Band_Index(void){
+
+        EEPROM.begin(EEPROM_SIZE);
+
+        EEPROM.get(ADDR_SENTINEL, sentinelValue);
+
+        if (sentinelValue == EXPECTED_SENTINEL) {
+        EEPROM.get(Band_Index_ADDR, Band_Index_Saved);
+        BandIndex = (int) Band_Index_Saved;
+        start_freq = sBand_Data[BandIndex].Frequency;
+        show_wide(320, 120, start_freq); 
+        }
+
+        else {
+        sentinelValue = EXPECTED_SENTINEL;
+        Band_Index_Saved  = Band_Index_DEFAULT_VAL;
+        EEPROM.put(ADDR_SENTINEL, sentinelValue);
+        EEPROM.put(Band_Index_ADDR, Band_Index_DEFAULT_VAL);
+        EEPROM.commit(); 
+
+        EEPROM.get(Band_Index_ADDR, Band_Index_Saved);
+        BandIndex = (int)Band_Index_Saved;
+        start_freq = sBand_Data[BandIndex].Frequency;
+        show_wide(320, 120, start_freq); 
+
+        }
+
+     }
+
+     void Save_Band_Index( int index) {
+
+        int32_t check_value;
+        EEPROM.put(Band_Index_ADDR, (int32_t)index);
+        EEPROM.commit(); 
+     }
 
 
+        
