@@ -39,7 +39,7 @@ void process_FT8_FFT(void)
 		extract_power(offset);
 
 		for (int k = 0; k < ft8_buffer_size; k++){
-		FFT_Buffer[k] = export_fft_power[k + offset] / 8;
+		FFT_Buffer[k] = export_fft_power[k + offset] / 4;
 		}
 
 		Display_WF();
@@ -58,7 +58,7 @@ u_int32_t display_loop;
 int  new_db, old_db;
 
 const float NOISE_FLOOR_DB = -55.0f; 
-const float DB_SCALE       = 4.0f;
+const float DB_SCALE       = 2.0f;
 
 // Compute FFT magnitudes (log power) for each time slot in the signal
 void extract_power(int offset)

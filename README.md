@@ -1,9 +1,11 @@
-# DX_FT8_Port_Tab5
+# DX_FT8_TAB5
 
-<img width="1205" height="792" alt="image" src="https://github.com/user-attachments/assets/845a5e70-2de3-434a-b0d6-a40ec0e9d4c3" />
+![alt text](image.png)
 
 
-## This is a port of DX_FT8 From STM32F Board to Tab5 Board.
+
+
+## This is a port of DX_FT8 From the STM32F Board to the Tab5 Board.
 The original work was done several
 years ago with a great team of collaborators.
 Here is a link to the previous work:
@@ -16,38 +18,43 @@ you need to make is the antenna. This is a true handheld FT8 Rig.
 
 ## This will make carrying along on a airline flight easier.
 
-As you can see from the photo of the back side, this rig uses a 
-DX_Uno designed by Barb, WB2CBA for a quick and easy integration 
-of a FT8 transceiver with the TAB5 Board. 
+Here is KiCad 3D view of the current PCB Board Design. Please note that the photo shown above is the proof of concept versions of 
+the board which included a SGLT5000 Codec. This version worked well but including the Codec really drove up the price for the 
+Board Fabrication. 
 
-<img width="584" height="456" alt="image" src="https://github.com/user-attachments/assets/7e12ab5a-351e-4c9f-8d9a-291c5406805e" />
+During commissioning of the first board I found that I could get equally good decoding by using the TAB5 Board Internal 
+ES7210 Codec. This reduces the per board price by $20.
 
-Measurement shows that the power output using Barb's DX_Un0 Board is right at 400 mWatt
-and the Tab5 Built In Battery supports continuous operation for 4 Hours.
+![alt text](image-1.png)
 
-## Hopefully, this software project will spawn a new generation of FT8 Transceiver.
+Measurement shows that the power output using Barb's ADX Board Design  is right at 400 mWatt
+and the Tab5 Built In Battery supports continuous operation for 4 Hours. The ADX Designe supports 
+operation from 20 Meters through 10 Meters.
 
-The rig was assembled by grafting a Teensy Audio board onto a DX_Un0 board. Please see the connection drawing in the Connection
-Folder for the required connection between a Teensy Audio Adapter Board Rev. D. here is a link to the Teensy Board Details:
-https://www.pjrc.com/store/teensy3_audio.html
+## Here are some photos of the hardware interface between the DF_FT8_TAB5 Board and the TAB5 
+
+
+                                      
+![alt text](image-3.png)
+
+In order to interface the Received Audio from the DX_FT8_TAB5 Board into the TAB5 Internal ES7210 a simple Four Pole 3.5 mm plug is
+all that is required as shown above.
 
 ## Getting Started
 To get started you will need to create and store your station data in a file located on an SD Card. Here is an example of the contents
 of the file.
 
-<img width="290" height="178" alt="image" src="https://github.com/user-attachments/assets/d8d04b5e-d5ac-4944-97c1-180e84b4e731" />
+![alt text](image-4.png)
 
 You will need to enter your station details in order to make FT8 contacts. Create the file using a basic text editor and save it with
 the file name of "StationData.ini.
 
-The Section Marked [Wifi] is required for setting the Tab5 Board Real Time Clock, RTC via an Internet Connection to a Network Time Protocol Server.
-You will certainly will want to set the RTC when you first commission your Tab5 with this application. However, once you set the RTC 
-you may remove this section until you want to reset the RTC.
+The Section Marked [Wifi] is required for setting the Tab5 Board Real Time Clock, RTC, via an Internet Connection to a Network Time Protocol Server.
 
-If you remove the RTC Section the application will run without bothering to reset the RTC on opening the application. Or, if you leave
-the RTC Section in the StationData.ini file, the RTC will be updated during opening of the application if the referenced Wifi connection
-is available. It's your choice.
-
+You will certainly will want to set the RTC when you first commission your Tab5 with this application. The last line in this Section,
+"WIFI_RTC_SET=OFF", controls the operation of Resetting of the RTC.  When this line is set to WIFI_RTC_SET=ON, the RTC will be
+reset each time the application is booted up. The time to set the RTC via your Internet Conneciton can take some time to complete.
+When the line is set to "WIFI_RTC_SET=OFF" the resetting of the RTC is bypassed.
 
 
 
