@@ -72,6 +72,57 @@ uint16_t tx, ty;
 uint32_t last_touch;
 
 
+
+ButtonStruct sButtonData[] = {
+    {// button 17 Standard CQ
+     /*text0*/ " CQ ",
+     /*text1*/ " CQ ",
+     /*blank*/ "    ",
+     /*Active*/ 0,
+     /*Displayed*/ 1,
+     /*state*/ 1,
+     /*x*/ 0,
+     /*y*/ line3,
+     /*w*/ button_width,
+     /*h*/ button_height},
+
+    {// button 18 CQ SOTA
+     /*text0*/ "SOTA",
+     /*text1*/ "SOTA",
+     /*blank*/ "    ",
+     /*Active*/ 0,
+     /*Displayed*/ 1,
+     /*state*/ 0,
+     /*x*/ 100,
+     /*y*/ line3,
+     /*w*/ button_width,
+     /*h*/ button_height},
+
+    {// button 19 CQ POTA
+     /*text0*/ "POTA",
+     /*text1*/ "POTA",
+     /*blank*/ "    ",
+     /*Active*/ 0,
+     /*Displayed*/ 1,
+     /*state*/ 0,
+     /*x*/ 200,
+     /*y*/ line3,
+     /*w*/ button_width,
+     /*h*/ button_height},
+
+    {// button 20 CQ QRP
+     /*text0*/ "QRP ",
+     /*text1*/ "QRP ",
+     /*blank*/ "   ",
+     /*Active*/ 0,
+     /*Displayed*/ 1,
+     /*state*/ 0,
+     /*x*/ 300,
+     /*y*/ line3,
+     /*w*/ button_width,
+     /*h*/ button_height}
+    };
+
 FreqStruct sBand_Data[NumBands] = {
 
     {14074,

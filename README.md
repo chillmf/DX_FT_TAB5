@@ -40,6 +40,13 @@ operation from 20 Meters through 10 Meters.
 In order to interface the Received Audio from the DX_FT8_TAB5 Board into the TAB5 Internal ES7210 a simple Four Pole 3.5 mm plug is
 all that is required as shown above.
 
+## DX_FT8_TAB5 Board Schematic
+
+Heres is a link to the Board Schematic.
+
+[View PDF Document](./Hardware_Details/Schematic_DX_FT8_Si4732_ES7210.pdf)
+
+
 ## Getting Started
 To get started you will need to create and store your station data in a file located on an SD Card. Here is an example of the contents
 of the file.
@@ -56,5 +63,14 @@ You will certainly will want to set the RTC when you first commission your Tab5 
 reset each time the application is booted up. The time to set the RTC via your Internet Conneciton can take some time to complete.
 When the line is set to "WIFI_RTC_SET=OFF" the resetting of the RTC is bypassed.
 
+## Installing Firmware
+Please use this document to guide you on how to install the DC_FT8_TAB5 Firmware:
+[View PDF Document](./Firmware/Tab5_Bin_File_Flashing_Instructions.pdf)
 
+And, the current firmware file is included in the same folder in this Repository labelled as "Firmware" and shown below:
 
+![alt text](image-6.png)
+
+## Finally
+Here is a link to a Document which explains how to use the DX_FT8_TAB5 Application:
+[View PDF Document](./Cheat_Sheet/Cheat_Sheet_19_DEC_2026.pdf)

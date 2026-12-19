@@ -16,9 +16,19 @@
 #define ft8_shift 6.25
 
 
+extern ButtonStruct sButtonData[];
+
 enum SwitchType {
     ONE_SHOT,   
-    TOGGLE      
+    TOGGLE,
+    MULTI_SHOT      
+};
+
+enum CQ_MSG{
+    StandardCQ,   
+    CQSOTA,
+    CQPOTA,
+    QRPP    
 };
 
 struct UIControl {
@@ -33,7 +43,7 @@ struct UIControl {
 
 const int ADDR_SENTINEL = 0;
 const int Band_Index_ADDR = 4;
-
+const int CQ_MSG_Index_ADDR = 8; 
 
 // Constants for sentinel and defaults
 const int32_t EXPECTED_SENTINEL = 1945;
@@ -56,6 +66,7 @@ void handleBndLowerPulse(bool state);
 void handleBndRaisePulse(bool state);
 void handleFreqLowerPulse(bool state);
 void handleFreqRaisePulse(bool state);
+void handleMsgPulse(bool state);
 
 
 // Explicit landscape coordinates mapped to the 1280x720 panel
@@ -65,7 +76,7 @@ UIControl controls[] = {
     {0,    1100, 200, 50,   "Mode",         TOGGLE, false,  "Becn",   "QSO",    handleModeToggle},
     {220,  1100, 200, 50,   "Tune",         TOGGLE, false,  " On ",  "Off" ,    handleTuneToggle},
     {440,  1100, 200, 50,   "Rply",         TOGGLE, false,  "Auto",   "Man",    handleRplyToggle},
-    {0,    1200, 200, 50,   " Msg",         TOGGLE, false,  "POTA",  " CQ ",    handleMsgToggle},
+    {0,    1200, 200, 50,   "Msg = CQ",     MULTI_SHOT, false,      "",      "",    handleMsgPulse},
     {220,  1200, 200, 50,   "Freq",         TOGGLE, false,  "Rcvd",  "Fixd",    handleFreqToggle},
     {0,   100, 100, 50,      "Clr",       ONE_SHOT, false,      "",      "",    handleClrPulse},
     {110,   100, 100, 50,   "Sync",       ONE_SHOT, false,      "",      "",    handleSyncPulse},
@@ -82,6 +93,8 @@ UIControl controls[] = {
         Auto_QSO = 0;
         Free_Index = 0;
         QSO_Fix = 0;
+        CQ_Mode_Index = 0;
+        
     }
 
 void show_state(void) {
@@ -218,6 +231,49 @@ void handleFreqRaisePulse(bool state) {
     
 }
 
+void handleMsgPulse(bool state){
+
+    int i = 3;
+
+     M5.Display.fillRect(controls[i].x + 4, controls[i].y + 4, controls[i].w - 8, controls[i].h - 8, ORANGE);
+     M5.Display.setTextColor(BLACK);
+
+    if(CQ_Mode_Index < 3) CQ_Mode_Index++;
+    else  CQ_Mode_Index = 0;
+
+    switch(CQ_Mode_Index) {
+
+    case StandardCQ:
+    {
+    CQ_Mode_Index = 0;
+    M5.Display.drawCenterString("Msg = CQ ", controls[i].x + (controls[i].w / 2), controls[i].y + (controls[i].h / 2) - 12);
+    }
+    break;
+
+    case CQSOTA:
+    {
+    CQ_Mode_Index = 1;
+    M5.Display.drawCenterString("Msg = SOTA", controls[i].x + (controls[i].w / 2), controls[i].y + (controls[i].h / 2) - 12);
+    }
+    break;
+
+    case CQPOTA:
+    {
+    CQ_Mode_Index = 2;
+    M5.Display.drawCenterString("Msg = POTA", controls[i].x + (controls[i].w / 2), controls[i].y + (controls[i].h / 2) - 12);
+    }
+    break;
+
+    case QRPP:
+    {
+    CQ_Mode_Index = 3;
+    M5.Display.drawCenterString("Msg = QRP", controls[i].x + (controls[i].w / 2), controls[i].y + (controls[i].h / 2) - 12);
+    }
+    break;
+
+    }
+
+}
 
 // FIXED: Now accurately counts all elements in the array
 const int controlCount = sizeof(controls) / sizeof(controls[0]); 
@@ -254,6 +310,17 @@ void drawControl(UIControl &ctrl) {
         M5.Display.setTextColor(BLACK);
         M5.Display.drawCenterString(ctrl.label, ctrl.x + (ctrl.w / 2), ctrl.y + (ctrl.h / 2) - 12);
     }
+    else if (ctrl.type == MULTI_SHOT) {
+        M5.Display.drawRect(ctrl.x, ctrl.y, ctrl.w, ctrl.h, BLACK);
+        M5.Display.fillRect(ctrl.x + 4, ctrl.y + 4, ctrl.w - 8, ctrl.h - 8, ORANGE);
+        M5.Display.setTextColor(BLACK);
+        M5.Display.drawCenterString(ctrl.label, ctrl.x + (ctrl.w / 2), ctrl.y + (ctrl.h / 2) - 12);
+    }
+
+
+
+
+
 }
 
 void drawAllUI() {
@@ -296,6 +363,22 @@ void process_user_io(void) {
 
                         drawControl(controls[i]); 
                     }
+
+
+                    else if (controls[i].type == MULTI_SHOT) {
+                       // M5.Display.fillRect(controls[i].x + 4, controls[i].y + 4, controls[i].w - 8, controls[i].h - 8, WHITE);
+                       // M5.Display.setTextColor(BLACK);
+                       // //M5.Display.drawCenterString(controls[i].label, controls[i].x + (controls[i].w / 2), controls[i].y + (controls[i].h / 2) - 12);
+                       // M5.Display.drawCenterString("CHH_Dope", controls[i].x + (controls[i].w / 2), controls[i].y + (controls[i].h / 2) - 12);
+                        
+                        controls[i].callback(true); 
+
+                        //drawControl(controls[i]); 
+                    }
+
+
+
+
 
                 }
 
