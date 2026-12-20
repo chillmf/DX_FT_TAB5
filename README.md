@@ -71,6 +71,10 @@ And, the current firmware file is included in the same folder in this Repository
 
 ![alt text](image-6.png)
 
-## Finally
+## Cheat Sheats
 Here is a link to a Document which explains how to use the DX_FT8_TAB5 Application:
 [View PDF Document](./Cheat_Sheet/Cheat_Sheet_19_DEC_2026.pdf)
+
+## Finally
+To make sure, here is a link to where you may purchase a TAB5 Board
+https://shop.m5stack.com/products/m5stack-tab5-iot-development-kit-esp32-p4?srsltid=AY6E961KluqHsX63Bt2POokcOyumqUdvFITcYUvxHY_QF9TUiDgfGGwZ

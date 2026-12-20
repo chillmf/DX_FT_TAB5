@@ -270,6 +270,7 @@ const uint64_t F_boot = 11229600000ULL;
   void start_Si5351(void)
 {
   si5351.init(SI5351_CRYSTAL_LOAD_0PF, 26000000, 0);
+  //si5351.init(SI5351_CRYSTAL_LOAD_0PF, 25000000, -3600000);
   si5351.drive_strength(SI5351_CLK0, SI5351_DRIVE_8MA);
   si5351.drive_strength(SI5351_CLK1, SI5351_DRIVE_2MA);
   si5351.drive_strength(SI5351_CLK2, SI5351_DRIVE_2MA);
