@@ -46,12 +46,19 @@ void process_audio_stream(void){
             
             if (decimation_counter == 5) {
                 decimation_counter = 0; // Reset counter
-        
+
+                // Wrap before writing to avoid out-of-bounds
+                if (ft8_index >= FT8_BUFFER_SIZE) {
+                    process_FT8_FFT();
+                    DSP_Flag = 1;
+                    ft8_index = 0;
+                }
+
                 FT8_Data[ft8_index] = mic_buffer[i] / attenuation;
                 ft8_index++;
 
                 // When array hits 1024 entries, process FFT and wrap index back to 0
-                if (ft8_index > FT8_BUFFER_SIZE) {
+                if (ft8_index >= FT8_BUFFER_SIZE) {
                     process_FT8_FFT();
                     DSP_Flag = 1;
 

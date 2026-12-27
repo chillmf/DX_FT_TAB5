@@ -302,9 +302,10 @@ void write_ADIF_Log()
   if (Auto_QSO) store_logged_CQ_Call(Target_Call);
 
 
-char received_message[22];
-        sprintf(received_message, "%s %s %s", Target_Call, Target_Locator, display_rtc_time_string);
-        strcpy(current_message, received_message);
+char received_message[64];
+        snprintf(received_message, sizeof(received_message), "%s %s %s", Target_Call, Target_Locator, display_rtc_time_string);
+        strncpy(current_message, received_message, sizeof(current_message) - 1);
+        current_message[sizeof(current_message) - 1] = '\0';
         update_message_log_display(1);
         display_logged_messages();
 

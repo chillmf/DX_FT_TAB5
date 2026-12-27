@@ -61,7 +61,7 @@
 
 static const int max_log_messages = 9;
 display_message_details log_messages[max_log_messages];
-char current_message[22];
+char current_message[64];
 
 static int old_rtc_hour = -1;
 
@@ -69,7 +69,7 @@ static int old_rtc_hour = -1;
 int FT_8_TouchIndex;
 //uint16_t cursor = 192;
 int FT8_Touch_Flag;
-static uint8_t WF_Bfr[FFT_H * FFT_W];
+static uint8_t WF_Bfr[FFT_H * FFT_W + FFT_W];
 
 
 const int max_noise_count = 3;
@@ -88,8 +88,8 @@ void init_display (void) {
 void display_time(int x, int y) {
 
 	auto dt = M5.Rtc.getDateTime();
-	char string[11]; // print format stuff
-	sprintf(string, "%02d/%02d/%02d \r\n"
+	char string[16]; // print format stuff
+	snprintf(string, sizeof(string), "%02d/%02d/%02d \r\n"
 	
                , dt.time.hours
                , dt.time.minutes

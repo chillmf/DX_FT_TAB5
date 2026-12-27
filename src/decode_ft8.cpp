@@ -107,8 +107,8 @@ int ft8_decode(void)
 
     char message[kMax_message_length];
 
-    char call_to[14];
-    char call_from[14];
+    char call_to[32];
+    char call_from[32];
     char locator[7];
     int rc = unpack77_fields(a91, call_to, call_from, locator);
     if (rc < 0)
@@ -333,9 +333,9 @@ void clear_auto_memories(void)
 
   for (int j = 0; j < auto_logged; j++)
   {
-    strcpy(call_list[j].call, auto_blank);
-    call_list[j].distance = 0.0;
-    call_list[j].sync_score = 0;
+    strcpy(auto_logged_list[j].call, auto_blank);
+    auto_logged_list[j].distance = 0.0;
+    auto_logged_list[j].sync_score = 0;
   }
   auto_logged = 0;
 }

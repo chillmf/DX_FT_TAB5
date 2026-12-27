@@ -14,10 +14,16 @@ const char *trim_front(const char *str)
 void trim_back(char *str)
 {
     // Skip trailing whitespace by replacing it with '\0' characters
-    size_t idx = strlen(str) - 1;
-    while (idx >= 0 && str[idx] == ' ')
+    size_t len = strlen(str);
+    if (len == 0)
+        return;
+    size_t idx = len - 1;
+    while (idx != (size_t)-1 && str[idx] == ' ')
     {
-        str[idx--] = 0;
+        str[idx] = 0;
+        if (idx == 0)
+            break;
+        idx--;
     }
 }
 

@@ -120,7 +120,46 @@ ButtonStruct sButtonData[] = {
      /*x*/ 300,
      /*y*/ line3,
      /*w*/ button_width,
-     /*h*/ button_height}
+     /*h*/ button_height},
+    // Dummy entries to prevent OOB accesses (indices 4..22)
+    {// dummy 4
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 5
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 6
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 7
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 8
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 9
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 10
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 11
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 12
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 13
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 14
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 15
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 16
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 17
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 18
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 19
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 20
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 21
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 22
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height}
     };
 
 FreqStruct sBand_Data[NumBands] = {
@@ -238,7 +277,7 @@ void reset_buttons(int btn1, int btn2, int btn3, const char *button_text)
   drawButton(btn2);
   sButtonData[btn3].state = 0;
   drawButton(btn3);
-  sButtonData[4].text0 = (char *)button_text;
+  sButtonData[4].text0 = button_text;
   drawButton(4);
 }
 

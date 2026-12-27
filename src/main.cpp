@@ -210,9 +210,10 @@ void loop() {
     {
       if (strindex(new_decoded[i].call_to, Station_Call) >= 0)
       {
-        char received_message[22];
-        sprintf(received_message, "%s %s %s", new_decoded[i].call_to, new_decoded[i].call_from, new_decoded[i].locator);
-        strcpy(current_message, received_message);
+        char received_message[64];
+        snprintf(received_message, sizeof(received_message), "%s %s %s", new_decoded[i].call_to, new_decoded[i].call_from, new_decoded[i].locator);
+        strncpy(current_message, received_message, sizeof(current_message) - 1);
+        current_message[sizeof(current_message) - 1] = '\0';
 
       }
     }
