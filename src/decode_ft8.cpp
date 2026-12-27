@@ -35,7 +35,9 @@ int blank_length = 26;
 const int kLDPC_iterations = 20;
 const int kMax_candidates = 20;
 const int kMax_decoded_messages = 20;
-size_t kMax_message_length = 20;
+// Worst case "%s %s %s ": nonstandard calls up to 11 chars, locator/report
+// up to 6 ("R XXXX") => 29 chars + NUL. 32 leaves headroom.
+size_t kMax_message_length = 32;
 const int kMin_score = 40; // Minimum sync score threshold for candidates
 
 Decode new_decoded[20];
@@ -112,7 +114,7 @@ int ft8_decode(void)
     if (rc < 0)
       continue;
 
-    sprintf(message, "%s %s %s ", call_to, call_from, locator);
+    snprintf(message, sizeof(message), "%s %s %s ", call_to, call_from, locator);
 
     // Check for duplicate messages (TODO: use hashing)
     bool found = false;

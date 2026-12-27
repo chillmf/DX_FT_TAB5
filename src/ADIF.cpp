@@ -88,7 +88,7 @@ void make_time(void)
 void make_File_Name(void)
 {
   make_date();
-  sprintf((char *)file_name_string, "/ %s.adi", log_rtc_date_string);
+  sprintf((char *)file_name_string, "%s.adi", log_rtc_date_string);
 }
 
 static void write_log_data(char *data)
