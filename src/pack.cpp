@@ -155,7 +155,7 @@ static uint16_t packgrid(const char *grid4)
 static size_t extra_arg_len(const char *arg_in, char *arg_out, size_t maxlen)
 {
     size_t len = 0;
-    while (*arg_in != ' ')
+    while (*arg_in != ' ' && *arg_in != '\0')
     {
         char ch = *arg_in++;
         if (ch >= 'A' && ch <= 'Z')

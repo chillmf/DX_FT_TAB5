@@ -146,11 +146,12 @@ int ft8_decode(void)
         new_decoded[num_decoded].slot = slot_state;
 
         raw_RSL = (float)cand.score;
-        display_RSL = (int)((raw_RSL - 235.0f)) / 8;
+        display_RSL = (int)((raw_RSL - 235.0f) / 8);
         new_decoded[num_decoded].snr = display_RSL;
         new_decoded[num_decoded].sequence = Seq_RSL;
 
         new_decoded[num_decoded].target_distance = 0;
+        new_decoded[num_decoded].received_snr = 0;
 
         if (validate_locator(locator))
         {
@@ -225,7 +226,7 @@ void set_QSO_Xmit_Freq(int freq)
 
 void process_selected_Station(int stations_decoded, int TouchIndex)
 {
-  if (stations_decoded > 0 && TouchIndex <= stations_decoded)
+  if (stations_decoded > 0 && TouchIndex < stations_decoded)
   {
     strcpy(Target_Call, new_decoded[TouchIndex].call_from);
     strcpy(Target_Locator, new_decoded[TouchIndex].target_locator);
@@ -300,11 +301,9 @@ void store_CQ_Call(void)
 
   for (int i = 0; i < auto_call_limit - 1; i++)
   {
-    strcpy(call_list[i].call, blank);
     strcpy(call_list[i].call, call_list[i + 1].call);
   }
 
-  strcpy(call_list[auto_call_limit - 1].call, blank);
   strcpy(call_list[auto_call_limit - 1].call, new_decoded[max_sync_score_index].call_from);
 }
 
@@ -316,11 +315,9 @@ void store_logged_CQ_Call(const char *call)
 
   for (int i = 0; i < auto_logged_limit - 1; i++)
   {
-    strcpy(auto_logged_list[i].call, blank);
     strcpy(auto_logged_list[i].call, auto_logged_list[i + 1].call);
   }
 
-  strcpy(auto_logged_list[auto_logged_limit - 1].call, blank);
   strcpy(auto_logged_list[auto_logged_limit - 1].call, call);
 
   auto_logged++;

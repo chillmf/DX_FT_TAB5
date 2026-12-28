@@ -12,7 +12,7 @@
 #include <EEPROM.h>
 
 
-#define EEPROM_SIZE 8
+#define EEPROM_SIZE 12
 #define ft8_shift 6.25
 
 
@@ -381,12 +381,11 @@ void process_user_io(void) {
 
 
                 }
-
-                FT8_Message_Touch = Xmit_message_Touch(touchX , touchY);
-                FT8_Touch_Flag = FT8_Touch(touchX , touchY);
-                check_WF_Touch(touchX, touchY);
             }
-        
+
+            FT8_Message_Touch = Xmit_message_Touch(touchX , touchY);
+            FT8_Touch_Flag = FT8_Touch(touchX , touchY);
+            check_WF_Touch(touchX, touchY);
         }
        
     }
@@ -416,8 +415,6 @@ void process_user_io(void) {
         if (sentinelValue == EXPECTED_SENTINEL) {
         EEPROM.get(Band_Index_ADDR, Band_Index_Saved);
         BandIndex = (int) Band_Index_Saved;
-        start_freq = sBand_Data[BandIndex].Frequency;
-        show_wide(320, 120, start_freq); 
         }
 
         else {
@@ -429,11 +426,15 @@ void process_user_io(void) {
 
         EEPROM.get(Band_Index_ADDR, Band_Index_Saved);
         BandIndex = (int)Band_Index_Saved;
-        start_freq = sBand_Data[BandIndex].Frequency;
-        show_wide(320, 120, start_freq); 
-
         }
 
+        if (BandIndex < 0 || BandIndex >= NumBands)
+        {
+            BandIndex = Band_Index_DEFAULT_VAL;
+        }
+
+        start_freq = sBand_Data[BandIndex].Frequency;
+        show_wide(320, 120, start_freq);
      }
 
      void Save_Band_Index( int index) {
