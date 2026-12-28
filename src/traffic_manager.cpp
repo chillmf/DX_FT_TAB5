@@ -2,7 +2,7 @@
 #include <SPI.h>
 #include "si5351.h"
 #include "traffic_manager.h"
-#include "display.h"
+#include "Display.h"
 #include "decode_ft8.h"
 #include "gen_ft8.h"
 #include "button.h"

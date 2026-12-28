@@ -22,7 +22,7 @@
 #include "constants.h"
 #include "encode.h"
 #include "Process_DSP.h"
-#include "display.h"
+#include "Display.h"
 #include "decode_ft8.h"
 #include "ADIF.h"
 #include "button.h"

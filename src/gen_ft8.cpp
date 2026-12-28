@@ -19,7 +19,7 @@
 #include "constants.h"
 #include "gen_ft8.h"
 #include "decode_ft8.h"
-#include "display.h"
+#include "Display.h"
 #include "traffic_manager.h"
 #include "ADIF.h"
 #include "main.h"

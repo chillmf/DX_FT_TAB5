@@ -8,7 +8,7 @@
 
 #include <math.h>
 
-#include "display.h"
+#include "Display.h"
 #include "decode.h"
 #include "constants.h"
 #include "Process_DSP.h"

@@ -8,7 +8,7 @@
 #define FFT_H  91
 #define FFT_Resolution 6.25  //8000/2/1280
 
-extern char current_message[];
+extern char current_message[64];
 void init_display (void);
 void Display_WF(void);
 void show_variable(uint16_t x, uint16_t y, int variable);
