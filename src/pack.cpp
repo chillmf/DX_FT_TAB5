@@ -76,12 +76,14 @@ int32_t pack28s(const char *callsign, int *has_suffix)
     }
     else
     {
-        if (is_digit(callsign[2]) && length <= 6)
+        // length >= 3 / >= 2 guard the callsign[2] / callsign[1] reads so short
+        // callsigns never index past the NUL terminator.
+        if (length >= 3 && is_digit(callsign[2]) && length <= 6)
         {
             // AB0XYZ
             memcpy(c6, callsign, length);
         }
-        else if (is_digit(callsign[1]) && length <= 5)
+        else if (length >= 2 && is_digit(callsign[1]) && length <= 5)
         {
             // A0XYZ -> " A0XYZ"
             memcpy(c6 + 1, callsign, length);
@@ -148,8 +150,6 @@ static uint16_t packgrid(const char *grid4)
         uint16_t irpt = 35 + dd;
         return (MAXGRID4 + irpt); // ir = 0
     }
-
-    return MAXGRID4 + 1;
 }
 
 static size_t extra_arg_len(const char *arg_in, char *arg_out, size_t maxlen)
@@ -183,12 +183,12 @@ int pack77_1(const char *msg, uint8_t *b77)
         msg += sizeof(CQ_);
         n28a = 2;
     }
-    if (memcmp(msg, DE_, sizeof(DE_)) == 0)
+    else if (memcmp(msg, DE_, sizeof(DE_)) == 0)
     {
         msg += sizeof(DE_);
         n28a = 0;
     }
-    if (memcmp(msg, QRZ_, sizeof(QRZ_)) == 0)
+    else if (memcmp(msg, QRZ_, sizeof(QRZ_)) == 0)
     {
         msg += sizeof(QRZ_);
         n28a = 1;

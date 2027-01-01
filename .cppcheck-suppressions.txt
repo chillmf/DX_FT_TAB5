@@ -1,0 +1,17 @@
+# cppcheck suppressions for DX_FT_TAB5 (ESP32-P4 / Arduino / M5Unified).
+#
+# Usage:
+#   cppcheck src include --std=c++17 \
+#       --enable=warning,performance,portability \
+#       --suppress=missingIncludeSystem --suppress=missingInclude \
+#       --suppressions-list=.cppcheck-suppressions.txt -q
+#
+# These suppress informational / tooling noise that is not actionable in an
+# embedded Arduino project. Real findings are intentionally NOT suppressed.
+#
+# System/Arduino headers are resolved by the PlatformIO toolchain, not by
+# cppcheck's default include paths.
+missingIncludeSystem
+missingInclude
+# "Function has too many branches" is a style heuristic, not a bug.
+normalCheckLevelMaxBranches

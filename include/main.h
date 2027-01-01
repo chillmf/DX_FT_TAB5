@@ -32,6 +32,7 @@ extern	void m5_si5351_write(uint8_t addr, uint8_t reg, uint8_t data);
 extern uint8_t m5_si5351_read(uint8_t addr, uint8_t reg);
 
 void tx_display_update(void);
+void runWithWireOnInI2C(void (*si4732Action)());
 
 
 #endif /* MAIN_*/

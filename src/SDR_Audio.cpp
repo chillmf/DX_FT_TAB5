@@ -32,7 +32,10 @@ uint16_t ft8_index = 0;
 uint8_t decimation_counter = 0;
 extern uint32_t dsp_current_time, dsp_old_time, dsp_start_time,dsp_flag_time;
 
-int attenuation;
+// Mic gain divisor for the FT8 capture path. Initialized to 1 (unity) so the
+// division below can never divide by zero, even if process_audio_stream() runs
+// before any sequence() call has set it.
+int attenuation = 1;
 
 void process_audio_stream(void){
 
@@ -44,7 +47,7 @@ void process_audio_stream(void){
             // --- 7. FT8 DECIMATION & BUFFER CAPTURE LOGIC ---
             // Decimate by factor of 5: capture every 5th calculated final_I sample
             
-            if (decimation_counter == 5) {
+            if (decimation_counter == 4) {
                 decimation_counter = 0; // Reset counter
 
                 // Wrap before writing to avoid out-of-bounds

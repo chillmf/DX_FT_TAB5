@@ -16,7 +16,6 @@
 #include "constants.h"
 #include "ES7210.h"
 #include "SSB_Receiver.h"
-#include "user_io.h"
 
 // Used for skipping the TX slot
 int was_txing = 0;
@@ -28,7 +27,6 @@ int log_display_flag;
 
 static char autoseq_txbuf[MAX_MSG_LEN];
 static char autoseq_state_str[MAX_LINE_LEN];
-static bool worked_qsos_in_display = false;
 
 
 char Station_Call[11];         // six character call sign + /0
@@ -56,8 +54,7 @@ int slot_state = 0;
 int target_slot;
 
 // Helper to safely run PU2CLR SI4735 commands without colliding with M5.In_I2C
-template <typename Func>
-void runWithWireOnInI2C(Func si4732Action) {
+void runWithWireOnInI2C(void (*si4732Action)()) {
   // 1. Release M5Unified's hold on GPIO 31/32
   M5.In_I2C.release();
 
@@ -74,14 +71,16 @@ void runWithWireOnInI2C(Func si4732Action) {
   pinMode(32, INPUT_PULLUP);
   M5.In_I2C.begin();
 
-  M5.Touch.begin(&M5.Display); 
+  // NOTE: M5.Touch.begin() is deliberately NOT called here. The touch
+  // controller is never power-cycled or reset by the SI4735 traffic, so it
+  // keeps its configuration across the bus hand-off; re-initialising it on
+  // every call only adds needless I2C traffic and latency.
 }
 
 
 void update_synchronization()
 {
-  uint32_t current_time = millis();
-  ft8_time = current_time - start_time;
+  ft8_time = millis() - start_time;
 
   // Update slot and reset RX
   int current_slot = ft8_time / 15000 % 2;
@@ -96,8 +95,14 @@ void update_synchronization()
     
     was_txing = 0;
 
-    ft8_flag = 1;
-    FT_8_counter = 0;
+    // Start a fresh capture for the new slot, but only if no decode is pending:
+    // resetting FT_8_counter mid-decode would clobber the message being decoded
+    // and desynchronise a slow decode from the slot boundary.
+    if (!decode_flag)
+    {
+      ft8_flag = 1;
+      FT_8_counter = 0;
+    }
     ft8_marker = 1;
     WF_counter = 0;
     tx_display_update();
@@ -169,8 +174,16 @@ void setup() {
 void loop() {
     const int offset_index = 8;
 
-   if (!decode_flag)process_audio_stream();
-   
+    // Always pump the audio stream: skipping it while a decode is pending drops
+    // samples. The waterfall redraw is deferred here, outside the DSP path.
+    process_audio_stream();
+
+    if (wf_update_pending)
+    {
+      wf_update_pending = 0;
+      Display_WF();
+    }
+
   if (DSP_Flag)
 
   {
@@ -242,15 +255,7 @@ void loop() {
 
       if (!QSO_xmit)
       { // Check if QSO_xmit
-        // Check if retry is necessary
-        
-        if (autoseq_get_next_tx(autoseq_txbuf))
-        
-        {
-          queue_custom_text(autoseq_txbuf);
-          QSO_xmit = 1;
-        }
-        else if (Beacon_On)
+        if (Beacon_On)
         {
           target_slot = slot_state ^ 1; // toggle the slot
           autoseq_start_cq();
@@ -300,7 +305,6 @@ void loop() {
   /*
   if (tx_pressed)
   {
-    worked_qsos_in_display = display_worked_qsos();
     tx_pressed = false;
     tx_display_update();
   }
@@ -354,7 +358,7 @@ uint8_t m5_si5351_read(uint8_t addr, uint8_t reg) {
 void tx_display_update(void)
 {
 
- if (Tune_On || worked_qsos_in_display)
+ if (Tune_On)
   {
     return;
   }

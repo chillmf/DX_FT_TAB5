@@ -144,10 +144,10 @@ bool autoseq_on_decode(const Decode *msg)
 /* === Provide the message we should transmit this slot (if any) === */
 bool autoseq_get_next_tx(char *out_text)
 {
-    format_tx_text(ctx.next_tx, out_text);
-
     if (ctx.next_tx == TX_UNDEF)
         return false;
+
+    format_tx_text(ctx.next_tx, out_text);
 
     /* Bump retry counter */
     if (ctx.retry_limit && ctx.retry_counter >= ctx.retry_limit)
@@ -547,7 +547,7 @@ static void write_worked_qso()
     {
         return;
     }
-    strncpy(buf + printed, rsl, needed);
+    snprintf(buf + printed, MAX_LINE_LEN - printed, "%s", rsl);
     printed += needed;
 
     // Check if TX RSL would fit
@@ -556,5 +556,5 @@ static void write_worked_qso()
     {
         return;
     }
-    strncpy(buf + printed, rsl, needed);
+    snprintf(buf + printed, MAX_LINE_LEN - printed, "%s", rsl);
 }

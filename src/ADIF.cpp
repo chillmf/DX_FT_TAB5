@@ -14,18 +14,14 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
-#include <SD.h>
-#include <SPI.h>
 #include "si5351.h"
 #include "button.h"
-#include "display.h"
+#include "Display.h"
 #include "ADIF.h"
 #include "gen_ft8.h"
 #include "decode_ft8.h"
 #include "main.h"
 #include "Geodesy.h"
-
-static const double EARTH_RAD = 6371; // radius in km
 
 static char log_rtc_date_string[9];
 static char log_rtc_time_string[9];
@@ -33,43 +29,9 @@ static char display_rtc_time_string[9];
 
 static char file_name_string[24];
 
-static int ADIF_distance;
-static int ADIF_map_distance;
-static int ADIF_map_bearing;
-
-static int16_t start_x;
-static int16_t start_y;
-static int16_t center_x;
-static int16_t center_y;
-
-static int16_t map_width;
-static int16_t map_height;
-static int16_t map_center_x;
-static int16_t map_center_y;
-
-static char map_locator[7];
-static int map_key_index = 0;
-static Map_Memory stored_log_entries[100] = {0};
-static int number_logged = 0;
 static float Station_Latitude, Station_Longitude;
-static float Map_Latitude, Map_Longitude;
-static float Target_Latitude, Target_Longitude;
-
-static float QTH_Distance;
-static float QTH_Bearing;
 
 static File Log_File;
-
-// convert degrees to radians
-inline double deg2rad(double deg)
-{
-  return deg * (PI / 180.0);
-}
-
-inline double rad2deg(double rad)
-{
-  return (rad * 180) / PI;
-}
 
 static void make_date(void)
 {
@@ -93,41 +55,37 @@ void make_File_Name(void)
 
 static void write_log_data(char *data)
 {
-  File logFile = SD.open(file_name_string, FILE_APPEND);
-  if (logFile) {
-  logFile.println(data);
-  logFile.close();
+  // Keep the log file open between QSOs instead of opening/closing it for every
+  // record (SD open/close is slow and wears the card). Log_File is opened by
+  // Open_Log_File()/Init_Log_File(); reopen lazily if it ever goes invalid.
+  if (!Log_File) {
+    Log_File = SD.open(file_name_string, FILE_APPEND);
+    if (!Log_File) return;
   }
+  Log_File.println(data);
 }
 
 void Open_Log_File(void){
 
-  auto cfg = M5.config();
-  M5.begin(cfg);
-  int sck_pin  = 43;
-  int miso_pin = 39;
-  int mosi_pin = 44;
-  int cs_pin   = 42;
-
-    SPI.begin(sck_pin, miso_pin, mosi_pin, cs_pin);
-
-    M5.Display.setCursor(0, 300);
-    if (!SD.begin(cs_pin, SPI)) { 
-     M5.Display.print("SD Card NOT Found");
-     }
-
-  File logFile = SD.open(file_name_string, FILE_APPEND);
-  if (logFile) {
+  // The SD card is mounted once at startup by open_stationData_file(). Do not
+  // re-run M5.begin() or re-init the SPI/SD bus here: Open_Log_File() is called
+  // per QSO and on hour rollover, and the old re-init used hardcoded pins and
+  // re-ran the whole M5 stack. Just open (and seed) the log file.
+  //
+  // Close any previously open handle (on hour rollover the file name changes)
+  // and keep the new one open: write_log_data() appends to it without reopening.
+  if (Log_File) Log_File.close();
+  Log_File = SD.open(file_name_string, FILE_APPEND);
+  if (Log_File) {
   
-    if (logFile.size() == 0)
+    if (Log_File.size() == 0)
     {
-      logFile.println("ADIF EXPORT");
-      logFile.println("<eoh>");
+      Log_File.println("ADIF EXPORT");
+      Log_File.println("<eoh>");
     }
 
-  logFile.close();
-
-   }
+    // Intentionally NOT closed here: write_log_data() keeps it open.
+  }
 
   }
 
@@ -143,113 +101,19 @@ void Init_Log_File(void)
 
 
 
-// distance (km) on earth's surface from point 1 to point 2
-static double distance(double lat1, double lon1, double lat2, double lon2)
-{
-  double lat1r = deg2rad(lat1);
-  double lon1r = deg2rad(lon1);
-  double lat2r = deg2rad(lat2);
-  double lon2r = deg2rad(lon2);
-
-  return acos(sin(lat1r) * sin(lat2r) + cos(lat1r) * cos(lat2r) * cos(lon2r - lon1r)) * EARTH_RAD;
-}
-
-float Target_Distance(const char *target)
-{
-  LatLong ll = QRAtoLatLong(target);
-  if (ll.isValid)
-  {
-    Target_Latitude = ll.latitude;
-    Target_Longitude = ll.longitude;
-  }
-  else
-  {
-    Target_Latitude = Target_Longitude = 0.0;
-  }
-
-  return distance(Station_Latitude, Station_Longitude, Target_Latitude, Target_Longitude);
-}
-
-static float Map_Distance(const char *target)
-{
-  LatLong ll = QRAtoLatLong(map_locator);
-  if (ll.isValid)
-  {
-    Map_Latitude = ll.latitude;
-    Map_Longitude = ll.longitude;
-  }
-  else
-  {
-    Map_Latitude = Map_Longitude = 0.0;
-  }
-
-  ll = QRAtoLatLong(target);
-  if (ll.isValid)
-  {
-    Target_Latitude = ll.latitude;
-    Target_Longitude = ll.longitude;
-  }
-  else
-  {
-    Target_Latitude = Target_Longitude = 0.0;
-  }
-  return distance(Map_Latitude, Map_Longitude, Target_Latitude, Target_Longitude);
-}
-
-static double bearing(double lat1, double long1, double lat2, double long2)
-{
-  double dlon = deg2rad(long2 - long1);
-  lat1 = deg2rad(lat1);
-  lat2 = deg2rad(lat2);
-  double a1 = sin(dlon) * cos(lat2);
-  double a2 = sin(lat1) * cos(lat2) * cos(dlon);
-  a2 = cos(lat1) * sin(lat2) - a2;
-  a2 = atan2(a1, a2);
-  if (a2 < 0.0)
-  {
-    a2 += (2 * PI);
-  }
-  return rad2deg(a2);
-}
-
-float Map_Bearing(const char *target)
-{
-  LatLong ll = QRAtoLatLong(map_locator);
-  if (ll.isValid)
-  {
-    Map_Latitude = ll.latitude;
-    Map_Longitude = ll.longitude;
-  }
-  else
-  {
-    Map_Latitude = Map_Longitude = 0.0;
-  }
-
-  ll = QRAtoLatLong(target);
-  if (ll.isValid)
-  {
-    Target_Latitude = ll.latitude;
-    Target_Longitude = ll.longitude;
-  }
-  else
-  {
-    Target_Latitude = Target_Longitude = 0.0;
-  }
-
-  return bearing(Map_Latitude, Map_Longitude, Target_Latitude, Target_Longitude);
-}
-
 static unsigned num_digits(int num)
 {
-  int count = 0;
-  if ((num <= -100) && (num > -1000))
-    count = 4;
-  else if (((num >= 100) && (num < 1000)) || ((num <= -10) && (num > -100)))
-    count = 3;
-  else if (((num >= 10) && (num < 100)) || ((num <= -1) && num > -10))
-    count = 2;
-  else if (num >= 0 && num < 10)
-    count = 1;
+  // Characters in the formatted integer; a leading '-' counts as one. The old
+  // range-table returned 0 for |num| >= 1000, silently dropping the RSL field.
+  if (num == 0)
+    return 1;
+  unsigned count = (num < 0) ? 1 : 0;
+  unsigned long n = (num < 0) ? (unsigned long)(-(long long)num) : (unsigned long)num;
+  while (n > 0)
+  {
+    count++;
+    n /= 10;
+  }
   return count;
 }
 
@@ -273,7 +137,7 @@ void write_ADIF_Log()
   make_time();
   make_date();
 
-  sprintf(freq, "%u.%.3u", sBand_Data[BandIndex].Frequency / 1000, sBand_Data[BandIndex].Frequency % 1000);
+  sprintf(freq, "%u.%03u", sBand_Data[BandIndex].Frequency / 1000, sBand_Data[BandIndex].Frequency % 1000);
 
   int offset = sprintf(log_line, "<call:%1u>%s ", num_chars(Target_Call), trim_front(Target_Call));
   int target_locator_len = num_chars(Target_Locator);
@@ -293,10 +157,9 @@ void write_ADIF_Log()
   if (rsl_len > 0)
     offset += sprintf(log_line + offset, "<rst_rcvd:%1u:N>%i ", rsl_len, Station_RSL);
 
-  strcpy(log_line + offset, "<tx_pwr:4>0.5 <eor>");
-
-  // Force NULL termination
-  log_line[sizeof(log_line) - 1] = 0;
+  int remaining = (int)sizeof(log_line) - offset;
+  if (remaining > 0)
+    snprintf(log_line + offset, remaining, "<tx_pwr:4>0.5 <eor>");
 
   write_log_data(log_line);
   if (Auto_QSO) store_logged_CQ_Call(Target_Call);

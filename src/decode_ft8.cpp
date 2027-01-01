@@ -22,15 +22,13 @@
 #include "constants.h"
 #include "encode.h"
 #include "Process_DSP.h"
-#include "display.h"
+#include "Display.h"
 #include "decode_ft8.h"
 #include "ADIF.h"
 #include "button.h"
 #include "main.h"
 #include "traffic_manager.h"
 #include "Geodesy.h"
-
-int blank_length = 26;
 
 const int kLDPC_iterations = 20;
 const int kMax_candidates = 20;
@@ -39,6 +37,17 @@ const int kMax_decoded_messages = 20;
 // up to 6 ("R XXXX") => 29 chars + NUL. 32 leaves headroom.
 size_t kMax_message_length = 32;
 const int kMin_score = 40; // Minimum sync score threshold for candidates
+
+// RGB565 color lookup indexed by MsgColor. Defined here (not in the header)
+// so there is a single copy instead of one per translation unit.
+const int32_t lcd_color_map[LastColor] = {
+    0x0000, // BLACK
+    0xFFFF, // WHITE
+    0xF800, // RED
+    0x07E0, // GREEN
+    0x001F, // BLUE
+    0xFFE0 // YELLOW
+};
 
 Decode new_decoded[20];
 

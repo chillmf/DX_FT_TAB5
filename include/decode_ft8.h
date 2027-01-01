@@ -58,17 +58,6 @@ typedef enum _MsgColor
     LastColor
 } MsgColor;
 
-const int32_t lcd_color_map[LastColor] = {
-    
-    0x0000, // BLACK
-    0xFFFF, // WHITE
-    0xF800, // RED
-    0x07E0, // GREEN
-    0x001F, // BLUE
-    0xFFE0 // YELLOW
-    
-};
-
 struct Called_Stations
 {
     char call[14];

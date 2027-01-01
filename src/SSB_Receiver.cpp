@@ -1,5 +1,4 @@
 #include <Arduino.h>
-#include <Wire.h>
 #include <SI4735.h>
 #include <patch_ssb_compressed.h> // Included in PU2CLR SI4735 library
 #include "SSB_Receiver.h"
@@ -40,9 +39,9 @@ void initSi4732SSB(uint16_t initialFreqKHz) {
   // 4. Configure 3 kHz bandwidth and sideband cutoff filter
   // For bandwidths > 2 kHz (like 3 kHz), set sideband cutoff filter to 1
   rx.setSSBAudioBandwidth(SSB_BW_3KHZ);
-  rx.setSSBSidebandCutoffFilter(0);
+  rx.setSSBSidebandCutoffFilter(1);
   rx.setSSBAutomaticVolumeControl(1); // Enable AVC
-  rx.setSSBDspAfc(1);                 // Disable AM carrier tracking AFC for SSB
+  rx.setSSBDspAfc(0);                 // Disable AM carrier tracking AFC for SSB
 
   // 5. Tune to desired frequency in USB mode (e.g., 14074 kHz for 20m FT8)
   // Parameters: minFreq, maxFreq, initialFreq, stepKHz, sideband
@@ -52,12 +51,7 @@ void initSi4732SSB(uint16_t initialFreqKHz) {
 }
 
 void tuneSi4732_M5I2C(uint16_t freqKHz, uint8_t sideband) {
-    uint8_t sbFlag = (sideband == 2) ? 0x80 : 0x40; // 0x80 = USB, 0x40 = LSB
-    uint8_t tuneArgs[5] = {
-        sbFlag,
-        (uint8_t)(freqKHz >> 8),
-        (uint8_t)(freqKHz & 0xFF),
-        0x00, 0x00
-    };
-    M5.In_I2C.writeRegister(0x11, 0x40, tuneArgs, 5, 400000);
+    // PU2CLR tracks the detected I2C address internally; use its SSB tuner
+    // instead of bypassing the library with a raw SET_PROPERTY command.
+    rx.setSSB(14000, 29000, freqKHz, 1, sideband);
 }

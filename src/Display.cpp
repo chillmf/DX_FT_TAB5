@@ -362,10 +362,6 @@ if (ini.getValue("Wifi", "WIFI_PASSWORD", buffer, bufferLen)) {
 		if (strstr(buffer, "ON") != NULL) setup_password(buffer);
     } 
 
-if (ini.getValue("Wifi", "WIFI_PASSWORD", buffer, bufferLen)) {
-		setup_password(buffer);
-    } 
-
 if (ini.getValue("Wifi", "WIFI_RTC_SET", buffer, bufferLen)) {
 		if (strstr(buffer, "ON") != NULL) setup_RTC();
     } 
@@ -484,12 +480,6 @@ void Display_WF(void) {
 
  void setup_RTC(void)
 {
-  auto cfg = M5.config();
-
-  cfg.external_rtc  = true;  // default=false. use Unit RTC.
-
-  M5.begin(cfg);
-
     M5.Display.setRotation(0);
     M5.Display.setTextColor(TFT_YELLOW, TFT_BLACK);
     M5.Display.setTextSize(3);
@@ -498,7 +488,7 @@ void Display_WF(void) {
   if (!M5.Rtc.isEnabled())
   {
 	M5.Display.println("RTC not found.");
-    for (;;) { M5.delay(500); }
+    return;
   }
 	M5.Display.println("RTC Found.");
 
@@ -525,23 +515,44 @@ void Display_WF(void) {
     M5.Display.println("\r\nWiFi Connected.");
     M5.Display.println("NTP:");
 #if SNTP_ENABLED
-    while (sntp_get_sync_status() != SNTP_SYNC_STATUS_COMPLETED)
+    for (int i = 0; i < 30 && sntp_get_sync_status() != SNTP_SYNC_STATUS_COMPLETED; ++i)
     {
       M5.delay(1000);
+    }
+    if (sntp_get_sync_status() != SNTP_SYNC_STATUS_COMPLETED)
+    {
+      M5.Display.println("NTP not synchronized.");
+    }
+    else
+    {
+      M5.Display.println("\r\nNTP Connected.");
+      delay(1000);
+      time_t t = time(nullptr) + 1;
+      M5.delay(1000);
+      M5.Rtc.setDateTime(gmtime(&t));
     }
 #else
     M5.delay(1600);
     struct tm timeInfo;
-    while (!getLocalTime(&timeInfo, 1000))
+    bool time_ok = false;
+    for (int i = 0; i < 10 && !time_ok; ++i)
     {
-      M5.Log.print('.');
-    };
+      time_ok = getLocalTime(&timeInfo, 1000);
+      if (!time_ok) M5.Log.print('.');
+    }
+    if (time_ok)
+    {
+      M5.Display.println("\r\nNTP Connected.");
+      delay(1000);
+      time_t t = time(nullptr) + 1;
+      M5.delay(1000);
+      M5.Rtc.setDateTime(gmtime(&t));
+    }
+    else
+    {
+      M5.Display.println("NTP not synchronized.");
+    }
 #endif
-    M5.Display.println("\r\nNTP Connected.");
-    delay(1000);
-    time_t t = time(nullptr)+1; // Advance one second.
-    while (t > time(nullptr));  /// Synchronization in seconds
-    M5.Rtc.setDateTime( gmtime( &t ) );
   }
   else
   {

@@ -8,28 +8,19 @@
 #include "Process_DSP.h"
 #include <SPI.h>
 #include <EEPROM.h>
-#include <Wire.h>
 
 #include "button.h"
 #include "Display.h"
 #include "gen_ft8.h"
-#include "traffic_manager.h"
 #include "decode_ft8.h"
-#include "Process_DSP.h"
 #include "ADIF.h"
-#include "main.h"
-#include "PskInterface.h"
 #include "autoseq_engine.h"
 
 #define RxSw_PIN 6
 #define TxSw_PIN 17
 
-#define CQSOTA 16
-#define CQPOTA 17
-#define QRPP 18
-#define StandardCQ 15
-#define FreeText1 19
-#define FreeText2 20
+// CQ message types live in user_io.cpp's enum CQ_MSG; free-text field ids live
+// in Display.cpp. Only the CQFree button-slot index is defined here.
 #define CQFree 4
 
 #define USB 2

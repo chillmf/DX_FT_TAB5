@@ -84,13 +84,13 @@ int char_index(const char *string, char c)
     return -1; // Not found
 }
 
-#ifndef stpcpy
+// Provided unconditionally: the old `#ifndef stpcpy` guard never triggered,
+// because stpcpy is a library function, not a preprocessor macro.
 char *stpcpy(char *dst, const char *src)
 {
     strcpy(dst, src);
     return dst + strlen(src);
 }
-#endif
 
 // Text message formatting:
 //   - replaces lowercase letters with uppercase
@@ -217,72 +217,4 @@ char charn(int c, int table_idx)
     }
 
     return '_'; // unknown character, should never get here
-}
-
-// Convert character to its index (charn in reverse) according to a table
-int nchar(char c, int table_idx)
-{
-    int n = 0;
-    if (table_idx != 2 && table_idx != 3)
-    {
-        if (c == ' ')
-            return n + 0;
-        n += 1;
-    }
-    if (table_idx != 4)
-    {
-        if (c >= '0' && c <= '9')
-            return n + (c - '0');
-        n += 10;
-    }
-    if (table_idx != 3)
-    {
-        if (c >= 'A' && c <= 'Z')
-            return n + (c - 'A');
-        n += 26;
-    }
-
-    if (table_idx == 0)
-    {
-        if (c == '+')
-            return n + 0;
-        if (c == '-')
-            return n + 1;
-        if (c == '.')
-            return n + 2;
-        if (c == '/')
-            return n + 3;
-        if (c == '?')
-            return n + 4;
-    }
-    else if (table_idx == 5)
-    {
-        if (c == '/')
-            return n + 0;
-    }
-
-    // Character not found
-    return -1;
-}
-
-int extra_arg_len(const char *arg_in, char *arg_out, size_t arg_out_size)
-{
-    size_t len = 0;
-    if (!arg_in || !arg_out || arg_out_size == 0)
-        return 0;
-
-    while (*arg_in && len < arg_out_size - 1)
-    {
-        arg_out[len] = *arg_in;
-        len++;
-        arg_in++;
-    }
-    arg_out[len] = 0;
-
-    if (*arg_in != 0)
-    {
-        return -1;
-    }
-
-    return len;
 }
