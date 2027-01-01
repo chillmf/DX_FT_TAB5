@@ -8,28 +8,19 @@
 #include "Process_DSP.h"
 #include <SPI.h>
 #include <EEPROM.h>
-#include <Wire.h>
 
 #include "button.h"
 #include "Display.h"
 #include "gen_ft8.h"
-#include "traffic_manager.h"
 #include "decode_ft8.h"
-#include "Process_DSP.h"
 #include "ADIF.h"
-#include "main.h"
-#include "PskInterface.h"
 #include "autoseq_engine.h"
 
 #define RxSw_PIN 6
 #define TxSw_PIN 17
 
-#define CQSOTA 16
-#define CQPOTA 17
-#define QRPP 18
-#define StandardCQ 15
-#define FreeText1 19
-#define FreeText2 20
+// CQ message types live in user_io.cpp's enum CQ_MSG; free-text field ids live
+// in Display.cpp. Only the CQFree button-slot index is defined here.
 #define CQFree 4
 
 #define USB 2
@@ -120,7 +111,46 @@ ButtonStruct sButtonData[] = {
      /*x*/ 300,
      /*y*/ line3,
      /*w*/ button_width,
-     /*h*/ button_height}
+     /*h*/ button_height},
+    // Dummy entries to prevent OOB accesses (indices 4..22)
+    {// dummy 4
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 5
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 6
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 7
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 8
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 9
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 10
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 11
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 12
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 13
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 14
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 15
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 16
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 17
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 18
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 19
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 20
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 21
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height},
+    {// dummy 22
+     /*text0*/ "", /*text1*/ "", /*blank*/ "    ", /*Active*/ 0, /*Displayed*/ 0, /*state*/ 0, /*x*/ 0, /*y*/ 0, /*w*/ button_width, /*h*/ button_height}
     };
 
 FreqStruct sBand_Data[NumBands] = {
@@ -238,7 +268,7 @@ void reset_buttons(int btn1, int btn2, int btn3, const char *button_text)
   drawButton(btn2);
   sButtonData[btn3].state = 0;
   drawButton(btn3);
-  sButtonData[4].text0 = (char *)button_text;
+  sButtonData[4].text0 = button_text;
   drawButton(4);
 }
 

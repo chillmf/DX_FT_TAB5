@@ -2,7 +2,7 @@
 #include <SPI.h>
 #include "si5351.h"
 #include "traffic_manager.h"
-#include "display.h"
+#include "Display.h"
 #include "decode_ft8.h"
 #include "gen_ft8.h"
 #include "button.h"
@@ -25,7 +25,7 @@ static void set_Xmit_Freq(void)
 void tune_On_sequence(void)
 {
   set_Xmit_Freq();
-  attenuation = 5;
+  attenuation = 1;
   delay(10);
   transmit_sequence();
   delay(10);
@@ -59,8 +59,7 @@ void ft8_receive_sequence(void)
 void ft8_transmit_sequence(void)
 {
   set_Xmit_Freq();
-   si5351.set_freq(F_Long, SI5351_CLK0);
-  attenuation = 5;
+  attenuation = 1;
   delay(10);
   transmit_sequence();
   delay(10);
@@ -77,7 +76,6 @@ void setup_to_transmit_on_next_DSP_Flag(void)
 void terminate_QSO(void)
 {
   ft8_receive_sequence();
-  receive_sequence();
 }
 
 

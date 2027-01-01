@@ -20,7 +20,7 @@ static uint8_t parity8(uint8_t x)
 }
 
 // Encode a 91-bit message and return a 174-bit codeword.
-// The generator matrix has dimensions (87,87).
+// The parity generator matrix kGenerator maps the 91 payload bits to 83 checksum bits.
 // The code is a (174,91) regular ldpc code with column weight 3.
 // The code was generated using the PEG algorithm.
 // Arguments:

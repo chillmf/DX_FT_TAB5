@@ -43,7 +43,7 @@ struct Decode
 
 struct display_message_details
 {
-    char message[22];
+    char message[64];
     int text_color;
 };
 
@@ -57,17 +57,6 @@ typedef enum _MsgColor
     Yellow,
     LastColor
 } MsgColor;
-
-const int32_t lcd_color_map[LastColor] = {
-    
-    0x0000, // BLACK
-    0xFFFF, // WHITE
-    0xF800, // RED
-    0x07E0, // GREEN
-    0x001F, // BLUE
-    0xFFE0 // YELLOW
-    
-};
 
 struct Called_Stations
 {

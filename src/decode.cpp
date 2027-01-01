@@ -8,7 +8,7 @@
 
 #include <math.h>
 
-#include "display.h"
+#include "Display.h"
 #include "decode.h"
 #include "constants.h"
 #include "Process_DSP.h"
@@ -133,7 +133,8 @@ void extract_likelihood(const uint8_t *power, int num_bins, Candidate cand,
   float variance = (sum2 - sum * sum * inv_n) * inv_n;
   // Normalize log174 such that sigma = 2.83 (Why? It's in WSJT-X, ft8b.f90)
   // Seems to be 2.83 = sqrt(8). Experimentally sqrt(16) works better.
-  float norm_factor = sqrtf(16.0f / variance);
+  // Avoid divide-by-zero / NaN when variance is 0.
+  float norm_factor = (variance > 1e-9f) ? sqrtf(16.0f / variance) : 0.0f;
   for (int i = 0; i < N; ++i)
   {
     log174[i] *= norm_factor;

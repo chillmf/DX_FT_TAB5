@@ -1,58 +1,76 @@
-import os
+"""Post-build hook: merge the bootloader, partition table and application into
+a single factory image (``firmware_factory.bin``) that can be written to a
+blank flash chip with one ``esptool write_flash 0x0``.
+"""
+
 from os.path import join
-import sys
 
 Import("env")
 
-def obj_to_dict(obj):
-    return {k: getattr(obj, k, None) for k in dir(obj) if not k.startswith('_')}
+
+def _flash_freq(value):
+    """Convert a board ``f_flash`` value to esptool's ``--flash_freq`` form.
+
+    Board manifests store the flash clock as a C-style long literal in hertz
+    (``"80000000L"``); esptool expects ``"80m"``.  Values already in ``<n>m``
+    form, or anything unparseable, are passed through unchanged.
+    """
+    text = str(value).strip()
+    if text.lower().endswith("l"):
+        text = text[:-1]
+    if text.isdigit():
+        return "%dm" % (int(text) // 1000000)
+    return text
+
 
 def generate_factory_bin(source, target, env):
-    # Retrieve crucial environment configuration variables
-    platform = env.PioPlatform()
-    board_config = env.BoardConfig()
-    
-    # Locate esptool path inside platform packages
-    esptool_path = join(platform.get_package_dir("tool-esptoolpy") or "", "esptool.py")
-    if not os.path.exists(esptool_path):
-        print("[-] Error: esptool.py not found in package directory.")
+    build_dir = env.subst("$BUILD_DIR")
+    app_bin = join(build_dir, "firmware.bin")
+    firmware_factory = join(build_dir, "firmware_factory.bin")
+
+    # The platform provisions a dedicated Python environment for esptool and
+    # exposes its interpreter as $PYTHONEXE.  sys.executable here is the
+    # PlatformIO Core interpreter, which lacks esptool's dependencies.
+    python_exe = env.subst("$PYTHONEXE")
+    if not python_exe:
+        print("[-] Error: $PYTHONEXE is not set; cannot run esptool.")
         return
 
-    # Extract target firmware paths
-    build_dir = env.subst("$BUILD_DIR")
-    firmware_factory = join(build_dir, "firmware_factory.bin")
-    
-    flash_size = board_config.get("upload.flash_size", "16MB")
-    flash_freq = board_config.get("build.f_flash", "80m").replace("000000L", "m")
-    flash_mode = board_config.get("build.flash_mode", "qio")
-
-    # Read flash mapping offsets from the build environment
+    # Bootloader, partition table and OTA offset images.  Without them the
+    # merged image would have no bootloader or partition table and would not
+    # boot, so refuse rather than emit a silently broken factory image.
     flash_images = env.get("FLASH_EXTRA_IMAGES", [])
-    
-    # Build command arguments for esptool merge_bin
+    if not flash_images:
+        print("[-] Error: FLASH_EXTRA_IMAGES is empty; skipping factory image "
+              "(no bootloader/partition table).")
+        return
+
+    board_config = env.BoardConfig()
+    # esptool >= 5 deprecates the underscore forms (merge_bin/--flash_mode);
+    # the hyphenated spellings produce a byte-identical image without warnings.
     cmd_args = [
-        sys.executable, esptool_path,
-        "--chip", "esp32p4",
-        "merge_bin",
+        python_exe,
+        "-m", "esptool",
+        "--chip", board_config.get("build.mcu", "esp32"),
+        "merge-bin",
         "-o", firmware_factory,
-        "--flash_mode", flash_mode,
-        "--flash_size", flash_size,
-        "--flash_freq", flash_freq
+        "--flash-mode", board_config.get("build.flash_mode", "qio"),
+        "--flash-size", board_config.get("upload.flash_size", "16MB"),
+        "--flash-freq", _flash_freq(board_config.get("build.f_flash", "80m")),
     ]
 
-    # Map the primary application binary offset (usually 0x10000)
-    app_offset = env.subst("$ESP32_APP_OFFSET") or "0x10000"
-    app_bin = join(build_dir, "firmware.bin")
-    
-    # Append the bootloader, partition table, and extra images
     for offset, image in flash_images:
         cmd_args.extend([env.subst(offset), env.subst(image)])
-        
-    cmd_args.extend([app_offset, app_bin])
 
-    print(f"[+] Merging binaries into structural factory image...")
-    # Execute the esptool binary merger
-    env.Execute(" ".join(cmd_args))
+    cmd_args.extend([env.subst("$ESP32_APP_OFFSET") or "0x10000", app_bin])
+
+    print("[+] Merging binaries into structural factory image...")
+    # Wrap cmd_args in an extra list: SCons turns a bare list into one action
+    # per element, whereas a list holding a single list becomes one command
+    # whose elements are the individual words.  That keeps paths containing
+    # spaces intact instead of relying on shell quoting.
+    env.Execute([cmd_args])
+
 
 # Register the hook to trigger automatically post-compilation
 env.AddPostAction("$BUILD_DIR/${PROGNAME}.bin", generate_factory_bin)

@@ -12,7 +12,7 @@
 #include <EEPROM.h>
 
 
-#define EEPROM_SIZE 8
+#define EEPROM_SIZE 12
 #define ft8_shift 6.25
 
 
@@ -69,7 +69,8 @@ void handleFreqRaisePulse(bool state);
 void handleMsgPulse(bool state);
 
 
-// Explicit landscape coordinates mapped to the 1280x720 panel
+// Explicit portrait coordinates mapped to the 720x1280 panel (the Tab5 panel
+// is 720 wide x 1280 tall; control Y values run past 1200).
 UIControl controls[] = {
     // X,   Y,   W,   H,   Main Label,     Type,     Init, Active,   Inactive, Callback
 
@@ -135,8 +136,6 @@ void handleModeToggle(bool state) {
 void handleTuneToggle(bool state) {
     if (state)  {
       Tune_On = 1;
-      transmit_sequence();
-      delay(10);
       xmit_flag = 1;
       tune_On_sequence();
       Arm_Tune = 1;
@@ -147,7 +146,6 @@ void handleTuneToggle(bool state) {
       tune_Off_sequence();
       Arm_Tune = 0;
       xmit_flag = 0;
-      receive_sequence();
     }
 }
 
@@ -192,7 +190,7 @@ void handleBndLowerPulse(bool state) {
       BandIndex--;
       start_freq = sBand_Data[BandIndex].Frequency;
       show_wide(320, 120, start_freq); 
-      tuneSi4732_M5I2C(start_freq, 2);
+      runWithWireOnInI2C([]() { tuneSi4732_M5I2C(start_freq, 2); });
       Save_Band_Index(BandIndex);
     }
     
@@ -204,7 +202,7 @@ void handleBndRaisePulse(bool state) {
       BandIndex++;
       start_freq = sBand_Data[BandIndex].Frequency;
       show_wide(320, 120, start_freq); 
-      tuneSi4732_M5I2C(start_freq, 2);
+      runWithWireOnInI2C([]() { tuneSi4732_M5I2C(start_freq, 2); });
       Save_Band_Index(BandIndex);
     }
 
@@ -381,12 +379,11 @@ void process_user_io(void) {
 
 
                 }
-
-                FT8_Message_Touch = Xmit_message_Touch(touchX , touchY);
-                FT8_Touch_Flag = FT8_Touch(touchX , touchY);
-                check_WF_Touch(touchX, touchY);
             }
-        
+
+            FT8_Message_Touch = Xmit_message_Touch(touchX , touchY);
+            FT8_Touch_Flag = FT8_Touch(touchX , touchY);
+            check_WF_Touch(touchX, touchY);
         }
        
     }
@@ -416,8 +413,6 @@ void process_user_io(void) {
         if (sentinelValue == EXPECTED_SENTINEL) {
         EEPROM.get(Band_Index_ADDR, Band_Index_Saved);
         BandIndex = (int) Band_Index_Saved;
-        start_freq = sBand_Data[BandIndex].Frequency;
-        show_wide(320, 120, start_freq); 
         }
 
         else {
@@ -429,16 +424,19 @@ void process_user_io(void) {
 
         EEPROM.get(Band_Index_ADDR, Band_Index_Saved);
         BandIndex = (int)Band_Index_Saved;
-        start_freq = sBand_Data[BandIndex].Frequency;
-        show_wide(320, 120, start_freq); 
-
         }
 
+        if (BandIndex < 0 || BandIndex >= NumBands)
+        {
+            BandIndex = Band_Index_DEFAULT_VAL;
+        }
+
+        start_freq = sBand_Data[BandIndex].Frequency;
+        show_wide(320, 120, start_freq);
      }
 
      void Save_Band_Index( int index) {
 
-        int32_t check_value;
         EEPROM.put(Band_Index_ADDR, (int32_t)index);
         EEPROM.commit(); 
      }

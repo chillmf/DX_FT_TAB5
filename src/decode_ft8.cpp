@@ -22,7 +22,7 @@
 #include "constants.h"
 #include "encode.h"
 #include "Process_DSP.h"
-#include "display.h"
+#include "Display.h"
 #include "decode_ft8.h"
 #include "ADIF.h"
 #include "button.h"
@@ -30,13 +30,24 @@
 #include "traffic_manager.h"
 #include "Geodesy.h"
 
-int blank_length = 26;
-
 const int kLDPC_iterations = 20;
 const int kMax_candidates = 20;
 const int kMax_decoded_messages = 20;
-size_t kMax_message_length = 20;
+// Worst case "%s %s %s ": nonstandard calls up to 11 chars, locator/report
+// up to 6 ("R XXXX") => 29 chars + NUL. 32 leaves headroom.
+size_t kMax_message_length = 32;
 const int kMin_score = 40; // Minimum sync score threshold for candidates
+
+// RGB565 color lookup indexed by MsgColor. Defined here (not in the header)
+// so there is a single copy instead of one per translation unit.
+const int32_t lcd_color_map[LastColor] = {
+    0x0000, // BLACK
+    0xFFFF, // WHITE
+    0xF800, // RED
+    0x07E0, // GREEN
+    0x001F, // BLUE
+    0xFFE0 // YELLOW
+};
 
 Decode new_decoded[20];
 
@@ -105,14 +116,14 @@ int ft8_decode(void)
 
     char message[kMax_message_length];
 
-    char call_to[14];
-    char call_from[14];
+    char call_to[32];
+    char call_from[32];
     char locator[7];
     int rc = unpack77_fields(a91, call_to, call_from, locator);
     if (rc < 0)
       continue;
 
-    sprintf(message, "%s %s %s ", call_to, call_from, locator);
+    snprintf(message, sizeof(message), "%s %s %s ", call_to, call_from, locator);
 
     // Check for duplicate messages (TODO: use hashing)
     bool found = false;
@@ -144,11 +155,12 @@ int ft8_decode(void)
         new_decoded[num_decoded].slot = slot_state;
 
         raw_RSL = (float)cand.score;
-        display_RSL = (int)((raw_RSL - 235.0f)) / 8;
+        display_RSL = (int)((raw_RSL - 235.0f) / 8);
         new_decoded[num_decoded].snr = display_RSL;
         new_decoded[num_decoded].sequence = Seq_RSL;
 
         new_decoded[num_decoded].target_distance = 0;
+        new_decoded[num_decoded].received_snr = 0;
 
         if (validate_locator(locator))
         {
@@ -223,7 +235,7 @@ void set_QSO_Xmit_Freq(int freq)
 
 void process_selected_Station(int stations_decoded, int TouchIndex)
 {
-  if (stations_decoded > 0 && TouchIndex <= stations_decoded)
+  if (stations_decoded > 0 && TouchIndex < stations_decoded)
   {
     strcpy(Target_Call, new_decoded[TouchIndex].call_from);
     strcpy(Target_Locator, new_decoded[TouchIndex].target_locator);
@@ -298,11 +310,9 @@ void store_CQ_Call(void)
 
   for (int i = 0; i < auto_call_limit - 1; i++)
   {
-    strcpy(call_list[i].call, blank);
     strcpy(call_list[i].call, call_list[i + 1].call);
   }
 
-  strcpy(call_list[auto_call_limit - 1].call, blank);
   strcpy(call_list[auto_call_limit - 1].call, new_decoded[max_sync_score_index].call_from);
 }
 
@@ -314,11 +324,9 @@ void store_logged_CQ_Call(const char *call)
 
   for (int i = 0; i < auto_logged_limit - 1; i++)
   {
-    strcpy(auto_logged_list[i].call, blank);
     strcpy(auto_logged_list[i].call, auto_logged_list[i + 1].call);
   }
 
-  strcpy(auto_logged_list[auto_logged_limit - 1].call, blank);
   strcpy(auto_logged_list[auto_logged_limit - 1].call, call);
 
   auto_logged++;
@@ -331,9 +339,9 @@ void clear_auto_memories(void)
 
   for (int j = 0; j < auto_logged; j++)
   {
-    strcpy(call_list[j].call, auto_blank);
-    call_list[j].distance = 0.0;
-    call_list[j].sync_score = 0;
+    strcpy(auto_logged_list[j].call, auto_blank);
+    auto_logged_list[j].distance = 0.0;
+    auto_logged_list[j].sync_score = 0;
   }
   auto_logged = 0;
 }

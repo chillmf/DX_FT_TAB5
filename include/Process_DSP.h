@@ -15,10 +15,10 @@ extern int ft8_flag, FT_8_counter, ft8_marker;
 
 extern uint8_t export_fft_power[ft8_msg_samples * ft8_buffer_size * 4];
 
+extern int wf_update_pending;
+
 void init_DSP(void);
 void process_FT8_FFT(void);
-
-static void compute_radix2_fft(float* real, float* imag, int n);
 void extract_power(int offset);
 
 #endif /* PROCESS_DSP */

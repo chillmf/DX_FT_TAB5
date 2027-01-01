@@ -100,7 +100,7 @@ void autoseq_on_touch(const Decode *msg)
         return;
 
     parse_rcvd_msg(msg);
-    if (strncmp(msg->call_to, ctx.mycall, LOCATOR_SIZE) != 0)
+    if (strncmp(msg->call_to, ctx.mycall, CALLSIGN_SIZE) != 0)
     {
         // Not addresses to me, treat it as if it's a CQ/TX6
         ctx.rcvd_msg_type = TE6;
@@ -113,8 +113,10 @@ void autoseq_on_touch(const Decode *msg)
     }
 
     // Must be handling TX6
-    strncpy(ctx.dxcall, msg->call_from, CALLSIGN_SIZE);
-    strncpy(ctx.dxgrid, msg->locator, LOCATOR_SIZE);
+    strncpy(ctx.dxcall, msg->call_from, CALLSIGN_SIZE - 1);
+    ctx.dxcall[CALLSIGN_SIZE - 1] = '\0';
+    strncpy(ctx.dxgrid, msg->locator, LOCATOR_SIZE - 1);
+    ctx.dxgrid[LOCATOR_SIZE - 1] = '\0';
     ctx.snr_tx = msg->snr;
     set_state(Skip_Tx1 ? AS_REPORT : AS_REPLYING, Skip_Tx1 ? TE2 : TE1, MAX_TX_RETRY);
 }
@@ -142,10 +144,10 @@ bool autoseq_on_decode(const Decode *msg)
 /* === Provide the message we should transmit this slot (if any) === */
 bool autoseq_get_next_tx(char *out_text)
 {
-    format_tx_text(ctx.next_tx, out_text);
-
     if (ctx.next_tx == TX_UNDEF)
         return false;
+
+    format_tx_text(ctx.next_tx, out_text);
 
     /* Bump retry counter */
     if (ctx.retry_limit && ctx.retry_counter >= ctx.retry_limit)
@@ -319,11 +321,10 @@ static void format_tx_text(tx_msg_t id, char *out)
             switch (Free_Index)
             {
             case 0:
-                strncpy(out, Free_Text1, MAX_MSG_LEN);
+                snprintf(out, MAX_MSG_LEN, "%s", Free_Text1);
                 break;
             case 1:
-                strncpy(out, Free_Text2, MAX_MSG_LEN);
-
+                snprintf(out, MAX_MSG_LEN, "%s", Free_Text2);
                 break;
             default:
                 break;
@@ -341,7 +342,8 @@ static void parse_rcvd_msg(const Decode *msg)
     if (msg->sequence == Seq_Locator)
     {
         ctx.rcvd_msg_type = TE1;
-        strncpy(ctx.dxgrid, msg->locator, LOCATOR_SIZE);
+        strncpy(ctx.dxgrid, msg->locator, LOCATOR_SIZE - 1);
+        ctx.dxgrid[LOCATOR_SIZE - 1] = '\0';
     }
     else
     {
@@ -373,7 +375,8 @@ static bool generate_response(const Decode *msg, bool override)
     }
 
     // Update the DX call and SNR
-    strncpy(ctx.dxcall, msg->call_from, CALLSIGN_SIZE);
+    strncpy(ctx.dxcall, msg->call_from, CALLSIGN_SIZE - 1);
+    ctx.dxcall[CALLSIGN_SIZE - 1] = '\0';
     ctx.snr_tx = msg->snr;
 
     if (override)
@@ -395,13 +398,15 @@ static bool generate_response(const Decode *msg, bool override)
             break;
         case TE5:
             set_state(AS_ROGERS, TX_UNDEF, 0);
+            break;
         // case TE6 already handled by autoseq_on_touch()
         default:
             break;
         }
     }
     // Populating Target_Call
-    strncpy(Target_Call, msg->call_from, CALLSIGN_SIZE);
+    strncpy(Target_Call, msg->call_from, CALLSIGN_SIZE - 1);
+    Target_Call[CALLSIGN_SIZE - 1] = '\0';
 
     // Populating Station_RSL
     if (ctx.rcvd_msg_type == TE2 || ctx.rcvd_msg_type == TE3)
@@ -423,7 +428,8 @@ static bool generate_response(const Decode *msg, bool override)
         {
         case TE1:
             // Populate Target_Locator
-            strncpy(Target_Locator, msg->locator, LOCATOR_SIZE);
+            strncpy(Target_Locator, msg->locator, LOCATOR_SIZE - 1);
+            Target_Locator[LOCATOR_SIZE - 1] = '\0';
             set_state(AS_REPORT, TE2, MAX_TX_RETRY);
             return true;
         case TE2:
@@ -523,10 +529,13 @@ static void write_worked_qso()
     static const char band_strs[NumBands][4] = {
          "20", "17", "15", "12", "10"};
     char *buf = add_worked_qso();
+    if (!buf)
+        return;
+
     int printed = snprintf(buf, MAX_LINE_LEN, "%.3s %.12s",
-                           band_strs[BandIndex],
+                           (BandIndex >= 0 && BandIndex < NumBands) ? band_strs[BandIndex] : "",
                            ctx.dxcall);
-    if (printed < 0)
+    if (printed < 0 || printed >= MAX_LINE_LEN)
     {
         return;
     }
@@ -534,19 +543,18 @@ static void write_worked_qso()
     char rsl[RSL_SIZE]; // space + sign + 2 digits + null = 5
     // Check if RX RSL would fit
     int needed = snprintf(rsl, sizeof(rsl), " %d", Station_RSL);
-    if (printed + needed <= MAX_LINE_LEN - 1)
-    {
-        strncpy(buf + printed, rsl, needed + 1);
-        printed += needed;
-    }
-    else
+    if (needed < 0 || printed + needed >= MAX_LINE_LEN)
     {
         return;
     }
+    snprintf(buf + printed, MAX_LINE_LEN - printed, "%s", rsl);
+    printed += needed;
+
     // Check if TX RSL would fit
     needed = snprintf(rsl, sizeof(rsl), " %d", Target_RSL);
-    if (printed + needed <= MAX_LINE_LEN - 1)
+    if (needed < 0 || printed + needed >= MAX_LINE_LEN)
     {
-        strncpy(buf + printed, rsl, needed + 1);
+        return;
     }
+    snprintf(buf + printed, MAX_LINE_LEN - printed, "%s", rsl);
 }
